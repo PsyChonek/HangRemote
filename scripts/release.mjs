@@ -52,7 +52,9 @@ function git(...args) {
 
 // npm is npm.cmd on Windows, which execFileSync only finds through a shell.
 function run(command, args) {
-  execFileSync(command, args, { stdio: 'inherit', shell: process.platform === 'win32' });
+  // Only npm needs a shell (npm.cmd on Windows); a shell would split git's quoted messages.
+  const shell = process.platform === 'win32' && command === 'npm';
+  execFileSync(command, args, { stdio: 'inherit', shell });
 }
 
 function sleep(ms) {
