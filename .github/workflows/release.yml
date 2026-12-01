@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and publish
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      - name: Checks
+        run: npm run check
+
+      - name: Rust tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Build installers and publish the release
+        uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: HangRemote ${{ github.ref_name }}
+          releaseBody: |
+            Install with `winget install PsyChonek.HangRemote` or download the installer below.
+          generateReleaseNotes: true
+          releaseDraft: false
+
+  # Inert until the package exists in microsoft/winget-pkgs (the first submission is manual)
+  # and the repo has the WINGET_TOKEN secret plus WINGET_ENABLED=true variable.
+  winget:
+    name: Update winget manifest
+    needs: build
+    if: vars.WINGET_ENABLED == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54 # v2
+        with:
+          identifier: PsyChonek.HangRemote
+          installers-regex: '\.msi$'
+          token: ${{ secrets.WINGET_TOKEN }}

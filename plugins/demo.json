@@ -1,0 +1,22 @@
+{
+  "$schema": "https://raw.githubusercontent.com/PsyChonek/HangRemote/master/plugin.schema.json",
+  "id": "demo",
+  "name": "Demo",
+  "description": "Talks to the mock API from npm run mock.",
+  "metadataOptionsPath": "/recurringJob/metadata-options",
+  "environments": [
+    {
+      "id": "staging",
+      "name": "Staging",
+      "baseUrl": "http://localhost:5180/api/v1",
+      "color": "amber"
+    },
+    {
+      "id": "production",
+      "name": "Production",
+      "baseUrl": "http://127.0.0.1:5180/api/v1",
+      "color": "red",
+      "production": true
+    }
+  ]
+}

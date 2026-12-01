@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/PsyChonek/HangRemote/master/plugin.schema.json",
+  "id": "example",
+  "name": "Example",
+  "description": "Point the URLs at your job scheduler API, then reload plugins.",
+  "metadataOptionsPath": "/recurringJob/metadata-options",
+  "environments": [
+    {
+      "id": "local",
+      "name": "Local",
+      "baseUrl": "http://localhost:5000/api/v1",
+      "color": "green"
+    },
+    {
+      "id": "production",
+      "name": "Production",
+      "baseUrl": "https://jobs.example.com/api/v1",
+      "color": "red",
+      "production": true,
+      "dashboardUrl": "https://jobs.example.com/hangfire"
+    }
+  ]
+}

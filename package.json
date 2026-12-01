@@ -1,0 +1,56 @@
+{
+  "name": "hangremote",
+  "private": true,
+  "version": "1.0.6",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tauri build",
+    "build:frontend": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "check": "vue-tsc --noEmit && eslint . && prettier --check . && vitest run",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "mock": "node scripts/mock-api.mjs",
+    "deploy:patch": "node scripts/release.mjs patch",
+    "deploy:minor": "node scripts/release.mjs minor",
+    "deploy:major": "node scripts/release.mjs major"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2",
+    "@tauri-apps/plugin-opener": "^2",
+    "croner": "^11.0.1",
+    "cronstrue": "^3.53.0",
+    "vue": "^3.5.13",
+    "vue-i18n": "^11.4.24",
+    "vue-router": "^4.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.2.2",
+    "@tauri-apps/cli": "^2",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "eslint": "^10.1.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-vue": "^10.8.0",
+    "globals": "^17.4.0",
+    "prettier": "^3.8.1",
+    "tailwindcss": "^4.2.2",
+    "typescript": "~5.6.2",
+    "typescript-eslint": "^8.57.2",
+    "vite": "^6.0.3",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^2.1.10"
+  },
+  "description": "Desktop client for Hangfire recurring jobs exposed over a REST API",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PsyChonek/HangRemote.git"
+  }
+}

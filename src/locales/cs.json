@@ -1,0 +1,150 @@
+{
+  "nav": { "jobs": "Úlohy", "catalog": "Katalog", "settings": "Nastavení", "log": "Log" },
+  "common": {
+    "add": "Přidat",
+    "cancel": "Zrušit",
+    "confirm": "Potvrdit",
+    "create": "Vytvořit",
+    "delete": "Smazat",
+    "dismiss": "Zavřít",
+    "edit": "Upravit",
+    "loading": "Načítám...",
+    "refresh": "Obnovit",
+    "remove": "Odebrat",
+    "save": "Uložit",
+    "saving": "Ukládám..."
+  },
+  "header": {
+    "dashboard": "Dashboard",
+    "plugin": "Plugin",
+    "production": "Produkce",
+    "darkMode": "Tmavý režim",
+    "lightMode": "Světlý režim"
+  },
+  "errors": {
+    "noConnection": "Není vybrané připojení. Přidejte plugin v Nastavení.",
+    "nonJson": "Server vrátil {status} bez JSON odpovědi",
+    "api": "Chyba API ({status})",
+    "noOriginalCron": "Původní cron není známý. Otevřete úlohu a nastavte plán ručně."
+  },
+  "confirm": { "typeToConfirm": "Pro potvrzení napište „{text}“" },
+  "onboarding": {
+    "title": "Zatím žádné připojení",
+    "body": "HangRemote se k API plánovače úloh připojuje přes pluginy. Plugin je malý JSON soubor s adresami vašich prostředí.",
+    "cta": "Nastavit plugin"
+  },
+  "jobs": {
+    "title": "Opakované úlohy",
+    "search": "Hledat název, typ nebo id",
+    "new": "Nová úloha",
+    "empty": "Žádné úlohy",
+    "nextExecution": "Další běh",
+    "paused": "Pozastaveno",
+    "trigger": "Spustit teď",
+    "triggered": "Spuštěno",
+    "pause": "Pozastavit (úloha nepoběží, dokud ji neobnovíte)",
+    "resume": "Obnovit s původním plánem",
+    "resumeManual": "Obnovit: nastavte plán ručně",
+    "more": "Další akce",
+    "showJson": "Zobrazit JSON",
+    "hideJson": "Skrýt JSON",
+    "confirmDelete": "Smazat úlohu „{name}“? Akci nelze vrátit.",
+    "confirmTriggerProd": "Spustit „{name}“ teď na produkci?"
+  },
+  "job": {
+    "newTitle": "Nová úloha",
+    "editTitle": "Upravit úlohu",
+    "name": "Název",
+    "type": "Typ úlohy",
+    "cron": "Cron",
+    "schedule": "Plán",
+    "timeZone": "Časové pásmo",
+    "data": "Data",
+    "metadata": "Metadata",
+    "key": "Klíč",
+    "value": "Hodnota",
+    "expectInt": "Očekáváno celé číslo",
+    "expectBool": "Očekáváno true nebo false",
+    "draftRestored": "Koncept obnoven",
+    "discard": "Zahodit",
+    "saveDraft": "Uložit koncept",
+    "draftSaved": "Uloženo"
+  },
+  "cron": {
+    "modes": {
+      "minutes": "Minuty",
+      "hours": "Hodinově",
+      "daily": "Denně",
+      "weekly": "Týdně",
+      "monthly": "Měsíčně",
+      "custom": "Vlastní"
+    },
+    "every": "Každých",
+    "minutesUnit": "minut",
+    "hoursAtMinute": "hodin, v minutě",
+    "onDay": "Dne",
+    "at": "v",
+    "shortMonthsSkipped": "Měsíce bez tohoto dne se přeskočí",
+    "presets": "Předvolby",
+    "preset": {
+      "every5": "každých 5 min",
+      "hourly": "každou hodinu",
+      "nightly": "denně 03:00",
+      "weekdays": "pracovní dny 08:00",
+      "monthly": "1. v měsíci"
+    },
+    "syntaxHint": "Pět polí (minuta hodina den měsíc den_v_týdnu), nebo šest se sekundami na začátku.",
+    "invalid": "Neplatný výraz",
+    "pausedNever": "Pozastaveno: tento plán nikdy nepoběží.",
+    "unknownZone": "Časové pásmo „{zone}“ neznám, náhled je v UTC.",
+    "noRuns": "Tento plán nikdy nepoběží.",
+    "nextRuns": "Další běhy",
+    "localTime": "Váš čas"
+  },
+  "catalog": {
+    "tabs": { "metadata": "Metadata", "data": "Datové klíče", "types": "Typy úloh" },
+    "search": "Filtr",
+    "showInternal": "Zobrazit interní klíče",
+    "noOptionsEndpoint": "Plugin nemá endpoint pro metadata, takže vidíte jen klíče, které úlohy už používají.",
+    "default": "výchozí",
+    "example": "příklad",
+    "undocumented": "nezdokumentováno",
+    "unused": "Žádná úloha ho nepoužívá",
+    "usedBy": "používá {n} úloha | používají {n} úlohy | používá {n} úloh",
+    "empty": "Zatím nic"
+  },
+  "plugins": {
+    "title": "Pluginy",
+    "intro": "Každý plugin je JSON soubor, který popisuje API plánovače úloh a jeho prostředí. Složka pluginů:",
+    "openFolder": "Otevřít složku",
+    "reload": "Načíst znovu",
+    "addExample": "Přidat ukázku",
+    "import": "Importovat soubor",
+    "none": "Zatím žádné pluginy. Importujte plugin, nebo přidejte ukázku a upravte v ní adresy.",
+    "installed": "Plugin „{id}“ nainstalován.",
+    "removed": "Plugin „{name}“ odebrán.",
+    "confirmRemove": "Odebrat plugin „{name}“? Jeho soubor se smaže ze složky pluginů.",
+    "keySet": "API klíč uložen",
+    "clearKey": "Smazat",
+    "keyHint": "API klíče se ukládají do Správce pověření Windows, nikdy do souboru pluginu."
+  },
+  "settings": { "language": "Jazyk", "about": "O aplikaci" },
+  "updates": {
+    "check": "Zkontrolovat aktualizace",
+    "available": "Je dostupný HangRemote {version}.",
+    "upToDate": "Máte nejnovější verzi.",
+    "failed": "Aktualizace se nepodařilo zkontrolovat.",
+    "download": "Stáhnout",
+    "winget": "Nebo spusťte"
+  },
+  "log": {
+    "autoRefresh": "Automaticky obnovovat",
+    "autoRefreshOn": "Automatické obnovování zapnuto",
+    "clear": "Vymazat",
+    "time": "Čas",
+    "level": "Úroveň",
+    "source": "Zdroj",
+    "message": "Zpráva",
+    "empty": "Zatím žádné záznamy."
+  }
+}

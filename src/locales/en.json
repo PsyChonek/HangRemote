@@ -1,0 +1,150 @@
+{
+  "nav": { "jobs": "Jobs", "catalog": "Catalog", "settings": "Settings", "log": "Log" },
+  "common": {
+    "add": "Add",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "create": "Create",
+    "delete": "Delete",
+    "dismiss": "Dismiss",
+    "edit": "Edit",
+    "loading": "Loading...",
+    "refresh": "Refresh",
+    "remove": "Remove",
+    "save": "Save",
+    "saving": "Saving..."
+  },
+  "header": {
+    "dashboard": "Dashboard",
+    "plugin": "Plugin",
+    "production": "Production",
+    "darkMode": "Switch to dark mode",
+    "lightMode": "Switch to light mode"
+  },
+  "errors": {
+    "noConnection": "No connection selected. Add a plugin in Settings.",
+    "nonJson": "Server returned {status} without a JSON body",
+    "api": "API error ({status})",
+    "noOriginalCron": "The original cron is unknown. Edit the job and set the schedule manually."
+  },
+  "confirm": { "typeToConfirm": "Type \"{text}\" to confirm" },
+  "onboarding": {
+    "title": "No connection yet",
+    "body": "HangRemote talks to your job scheduler API through plugins. A plugin is a small JSON file with the URLs of your environments.",
+    "cta": "Set up a plugin"
+  },
+  "jobs": {
+    "title": "Recurring jobs",
+    "search": "Search name, type or id",
+    "new": "New job",
+    "empty": "No jobs found",
+    "nextExecution": "Next run",
+    "paused": "Paused",
+    "trigger": "Run now",
+    "triggered": "Triggered",
+    "pause": "Pause (the job will never run until resumed)",
+    "resume": "Resume with the original schedule",
+    "resumeManual": "Resume: set the schedule manually",
+    "more": "More actions",
+    "showJson": "Show JSON",
+    "hideJson": "Hide JSON",
+    "confirmDelete": "Delete job \"{name}\"? This cannot be undone.",
+    "confirmTriggerProd": "Run \"{name}\" now on production?"
+  },
+  "job": {
+    "newTitle": "New job",
+    "editTitle": "Edit job",
+    "name": "Name",
+    "type": "Job type",
+    "cron": "Cron",
+    "schedule": "Schedule",
+    "timeZone": "Time zone",
+    "data": "Data",
+    "metadata": "Metadata",
+    "key": "Key",
+    "value": "Value",
+    "expectInt": "Expected a whole number",
+    "expectBool": "Expected true or false",
+    "draftRestored": "Draft restored",
+    "discard": "Discard",
+    "saveDraft": "Save draft",
+    "draftSaved": "Saved"
+  },
+  "cron": {
+    "modes": {
+      "minutes": "Minutes",
+      "hours": "Hourly",
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "custom": "Custom"
+    },
+    "every": "Every",
+    "minutesUnit": "minutes",
+    "hoursAtMinute": "hours, at minute",
+    "onDay": "On day",
+    "at": "at",
+    "shortMonthsSkipped": "Months without this day are skipped",
+    "presets": "Presets",
+    "preset": {
+      "every5": "every 5 min",
+      "hourly": "hourly",
+      "nightly": "daily 03:00",
+      "weekdays": "weekdays 08:00",
+      "monthly": "1st of month"
+    },
+    "syntaxHint": "Five fields (minute hour day month weekday), or six with seconds first.",
+    "invalid": "Invalid expression",
+    "pausedNever": "Paused: this schedule never runs.",
+    "unknownZone": "Time zone \"{zone}\" is not recognised, preview shown in UTC.",
+    "noRuns": "This schedule never runs.",
+    "nextRuns": "Next runs",
+    "localTime": "Your time"
+  },
+  "catalog": {
+    "tabs": { "metadata": "Metadata", "data": "Data keys", "types": "Job types" },
+    "search": "Filter",
+    "showInternal": "Show internal keys",
+    "noOptionsEndpoint": "This plugin has no metadata endpoint, so only keys that jobs already use are listed.",
+    "default": "default",
+    "example": "example",
+    "undocumented": "undocumented",
+    "unused": "Not used by any job",
+    "usedBy": "used by {n} job | used by {n} jobs",
+    "empty": "Nothing here yet"
+  },
+  "plugins": {
+    "title": "Plugins",
+    "intro": "Each plugin is a JSON file describing a job scheduler API and its environments. Plugin folder:",
+    "openFolder": "Open folder",
+    "reload": "Reload",
+    "addExample": "Add example",
+    "import": "Import file",
+    "none": "No plugins yet. Import one or add the example and edit its URLs.",
+    "installed": "Plugin \"{id}\" installed.",
+    "removed": "Plugin \"{name}\" removed.",
+    "confirmRemove": "Remove plugin \"{name}\"? Its file is deleted from the plugin folder.",
+    "keySet": "API key saved",
+    "clearKey": "Clear",
+    "keyHint": "API keys are stored in the Windows Credential Manager, never in the plugin file."
+  },
+  "settings": { "language": "Language", "about": "About" },
+  "updates": {
+    "check": "Check for updates",
+    "available": "HangRemote {version} is available.",
+    "upToDate": "You have the latest version.",
+    "failed": "Could not check for updates.",
+    "download": "Download",
+    "winget": "Or run"
+  },
+  "log": {
+    "autoRefresh": "Auto-refresh",
+    "autoRefreshOn": "Auto-refresh on",
+    "clear": "Clear",
+    "time": "Time",
+    "level": "Level",
+    "source": "Source",
+    "message": "Message",
+    "empty": "No log entries yet."
+  }
+}
