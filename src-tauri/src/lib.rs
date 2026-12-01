@@ -30,6 +30,13 @@ pub fn run() {
 
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        // MCP server for AI agents, off until the user enables it in Settings. The tools are
+        // registered from the webview (src/composables/useAgentBridge.ts).
+        .plugin(
+            tauri_plugin_agent_bridge::Builder::new("hangremote")
+                .default_port(47822)
+                .build(),
+        )
         .manage(LogState::new())
         .manage(plugins::PluginState::default())
         .manage(api::HttpState::new(&version))

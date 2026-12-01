@@ -12,6 +12,9 @@ export default defineConfig(async () => ({
     alias: {
       '@': resolve(__dirname, './src'),
     },
+    // The agent bridge guest package is linked with file:, so its @tauri-apps/api import must
+    // resolve to this app's copy.
+    dedupe: ['@tauri-apps/api'],
   },
   clearScreen: false,
   server: {
