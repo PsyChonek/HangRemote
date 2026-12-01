@@ -7,6 +7,7 @@ import { usePlugins } from '@/composables/usePlugins';
 import { REPO_URL, useUpdates } from '@/composables/useUpdates';
 import { LOCALES, setLocale, type Locale } from '@/i18n';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
+import AgentAccessSettings from '@/components/AgentAccessSettings.vue';
 import exampleTemplate from '../../plugins/example.json?raw';
 import type { Plugin } from '@/types';
 
@@ -225,6 +226,8 @@ onMounted(async () => {
         </div>
       </div>
     </section>
+
+    <AgentAccessSettings />
 
     <section>
       <h2 class="mb-3 text-base font-semibold text-gray-800 dark:text-gray-100">

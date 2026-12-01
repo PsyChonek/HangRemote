@@ -142,6 +142,49 @@
     "clearKey": "Clear",
     "keyHint": "API keys are stored in the Windows Credential Manager, never in the plugin file."
   },
+  "agent": {
+    "title": "AI access",
+    "intro": "Lets an AI agent such as Claude Code work with your jobs over MCP while HangRemote is running. The server listens on this computer only, needs a token, and asks you before any change.",
+    "enable": "Enable AI access",
+    "running": "Running on port {port}",
+    "off": "Off",
+    "notRunning": "Not running: {error}",
+    "unavailable": "AI access is not available: {error}",
+    "port": "Port",
+    "applyPort": "Apply",
+    "portInvalid": "Enter a port between 1024 and 65535.",
+    "connect": "Connect Claude Code",
+    "connectHint": "Run this command in a terminal. Add --scope user to use HangRemote from every project. The copied command contains the token.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "regenerate": "Regenerate token",
+    "confirmRegenerate": "Regenerate the token? Connected agents stop working until you run the new command.",
+    "tools": "Tools",
+    "read": "read",
+    "write": "write",
+    "autoApprove": "Run without asking",
+    "autoApproveHint": "Write tools ask you before every call. Running without asking applies to every environment, including production.",
+    "activity": "Recent activity",
+    "noActivity": "No calls yet.",
+    "outcome": {
+      "ok": "ok",
+      "error": "error",
+      "denied": "denied"
+    },
+    "confirm": {
+      "prompt": "An AI agent asks: {summary}",
+      "allow": "Allow",
+      "production": "PRODUCTION",
+      "trigger": "Run job {job} now on {env}?",
+      "pause": "Pause job {job} on {env}?",
+      "resume": "Resume job {job} on {env}?",
+      "schedule": "Change the schedule of job {job} on {env} to \"{cron}\"?",
+      "scheduleZone": "Change the schedule of job {job} on {env} to \"{cron}\" in {timeZone}?",
+      "create": "Create job \"{name}\" ({type}) on {env} with schedule \"{cron}\"?",
+      "delete": "Delete job {job} on {env}? This cannot be undone.",
+      "invalid": "The request is invalid and will fail: {error}"
+    }
+  },
   "settings": {
     "language": "Language",
     "about": "About"

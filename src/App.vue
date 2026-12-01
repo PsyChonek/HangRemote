@@ -7,18 +7,22 @@ import { useApi } from '@/composables/useApi';
 import { usePlugins } from '@/composables/usePlugins';
 import { useJobEditor } from '@/composables/useJobEditor';
 import { useUpdates } from '@/composables/useUpdates';
+import { useAgentBridge } from '@/composables/useAgentBridge';
 import AppSidebar from '@/components/AppSidebar.vue';
 import JobFormModal from '@/components/JobFormModal.vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 
 const { t } = useI18n();
 const { error } = useApi();
 const { activePlugin, activeEnv, reload } = usePlugins();
 const { editorOpen, editingJob, closeEditor } = useJobEditor();
 const { update, dismissed, checkForUpdate } = useUpdates();
+const { currentConfirm, answerConfirm, startAgentBridge } = useAgentBridge();
 
 onMounted(() => {
   reload();
   checkForUpdate();
+  startAgentBridge();
 });
 </script>
 
@@ -74,5 +78,18 @@ onMounted(() => {
     </div>
 
     <JobFormModal :visible="editorOpen" :job="editingJob" @close="closeEditor" />
+
+    <!-- An AI agent asks to run a write tool. On production the user types the environment name.
+         The key remounts the dialog per request, so typed text never carries over. -->
+    <ConfirmDialog
+      :key="currentConfirm?.request.id"
+      :visible="currentConfirm !== null"
+      :danger="currentConfirm?.env?.production || currentConfirm?.request.tool === 'delete_job'"
+      :message="t('agent.confirm.prompt', { summary: currentConfirm?.request.summary ?? '' })"
+      :confirm-label="t('agent.confirm.allow')"
+      :require-text="currentConfirm?.env?.production ? currentConfirm.env.name : null"
+      @confirm="answerConfirm(true)"
+      @cancel="answerConfirm(false)"
+    />
   </div>
 </template>

@@ -142,6 +142,49 @@
     "clearKey": "Smazat",
     "keyHint": "API klíče se ukládají do Správce pověření Windows, nikdy do souboru pluginu."
   },
+  "agent": {
+    "title": "Přístup pro AI",
+    "intro": "Umožní AI agentovi, například Claude Code, pracovat s vašimi úlohami přes MCP, dokud HangRemote běží. Server poslouchá jen na tomto počítači, vyžaduje token a před každou změnou se vás zeptá.",
+    "enable": "Povolit přístup pro AI",
+    "running": "Běží na portu {port}",
+    "off": "Vypnuto",
+    "notRunning": "Neběží: {error}",
+    "unavailable": "Přístup pro AI není k dispozici: {error}",
+    "port": "Port",
+    "applyPort": "Použít",
+    "portInvalid": "Zadejte port mezi 1024 a 65535.",
+    "connect": "Připojit Claude Code",
+    "connectHint": "Spusťte tento příkaz v terminálu. S --scope user bude HangRemote dostupný ve všech projektech. Zkopírovaný příkaz obsahuje token.",
+    "copy": "Kopírovat",
+    "copied": "Zkopírováno",
+    "regenerate": "Vygenerovat nový token",
+    "confirmRegenerate": "Vygenerovat nový token? Připojení agenti přestanou fungovat, dokud nespustíte nový příkaz.",
+    "tools": "Nástroje",
+    "read": "čtení",
+    "write": "zápis",
+    "autoApprove": "Spouštět bez ptaní",
+    "autoApproveHint": "Zapisující nástroje se před každým voláním zeptají. Spouštění bez ptaní platí pro všechna prostředí včetně produkce.",
+    "activity": "Poslední aktivita",
+    "noActivity": "Zatím žádná volání.",
+    "outcome": {
+      "ok": "ok",
+      "error": "chyba",
+      "denied": "zamítnuto"
+    },
+    "confirm": {
+      "prompt": "AI agent žádá: {summary}",
+      "allow": "Povolit",
+      "production": "PRODUKCE",
+      "trigger": "Spustit úlohu {job} teď na {env}?",
+      "pause": "Pozastavit úlohu {job} na {env}?",
+      "resume": "Obnovit úlohu {job} na {env}?",
+      "schedule": "Změnit plán úlohy {job} na {env} na „{cron}“?",
+      "scheduleZone": "Změnit plán úlohy {job} na {env} na „{cron}“ v zóně {timeZone}?",
+      "create": "Vytvořit úlohu „{name}“ ({type}) na {env} s plánem „{cron}“?",
+      "delete": "Smazat úlohu {job} na {env}? Tuto akci nelze vrátit.",
+      "invalid": "Požadavek je neplatný a selže: {error}"
+    }
+  },
   "settings": {
     "language": "Jazyk",
     "about": "O aplikaci"
