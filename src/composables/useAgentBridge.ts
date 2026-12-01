@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import {
   getActivity,
@@ -17,6 +17,7 @@ import {
 } from 'tauri-plugin-agent-bridge-api';
 import { i18n } from '@/i18n';
 import { createAgentTools, resolveEnvironment, type ResolvedEnvironment } from '@/lib/agentTools';
+import { createConfirmQueue } from '@/lib/confirmQueue';
 import { useApi } from '@/composables/useApi';
 import { usePlugins } from '@/composables/usePlugins';
 import { useLog } from '@/composables/useLog';
@@ -24,6 +25,8 @@ import { useLog } from '@/composables/useLog';
 const ACTIVITY_LIMIT = 20;
 /** The plugin's default confirm timeout. */
 const CONFIRM_TIMEOUT_MS = 120_000;
+/** Ignore clicks this long after a new confirmation appears, so a click meant for the previous one cannot answer it. */
+const CONFIRM_LOCK_MS = 500;
 
 const { remote, refreshIfActive, getOriginalCron } = useApi();
 const { info, plugins, connectionKey, reload } = usePlugins();
@@ -34,15 +37,23 @@ const statusError = ref<string | null>(null);
 const busy = ref(false);
 const activity = ref<ActivityEntry[]>([]);
 
-interface PendingConfirm {
+export interface PendingConfirm {
+  id: string;
   request: ConfirmRequest;
   /** null when the arguments do not name a known environment (the call will fail anyway). */
   env: ResolvedEnvironment | null;
 }
 
-// Write tool confirmations wait here; App.vue shows the first one in ConfirmDialog.
-const confirmQueue = ref<PendingConfirm[]>([]);
-const currentConfirm = computed(() => confirmQueue.value[0] ?? null);
+// Write tool confirmations wait here; App.vue shows the current one in ConfirmDialog.
+const currentConfirm = ref<PendingConfirm | null>(null);
+const confirms = createConfirmQueue<Omit<PendingConfirm, 'id'>>({
+  timeoutMs: CONFIRM_TIMEOUT_MS,
+  lockMs: CONFIRM_LOCK_MS,
+  respond: (id, approved) => void respondToConfirm(id, approved).catch(() => undefined),
+  onChange: (current) => {
+    currentConfirm.value = current && { id: current.id, ...current.value };
+  },
+});
 
 async function loadedPlugins() {
   if (!info.value) await reload();
@@ -62,21 +73,16 @@ async function showConfirm(request: ConfirmRequest) {
   } catch {
     env = null;
   }
-  confirmQueue.value.push({ request, env });
-  // The plugin declines unanswered requests after 120 s, so drop the dialog then too.
-  setTimeout(() => {
-    confirmQueue.value = confirmQueue.value.filter((c) => c.request.id !== request.id);
-  }, CONFIRM_TIMEOUT_MS);
+  confirms.add(request.id, { request, env });
   // The request usually comes while the user is in the terminal, bring the window up.
   const window = getCurrentWindow();
   await window.unminimize().catch(() => undefined);
   await window.setFocus().catch(() => undefined);
 }
 
-/** Answers the confirmation on screen and shows the next one. */
-async function answerConfirm(approved: boolean) {
-  const current = confirmQueue.value.shift();
-  if (current) await respondToConfirm(current.request.id, approved).catch(() => undefined);
+/** Answers the request with this id, only if it is still the one on screen. */
+function answerConfirm(id: string, approved: boolean) {
+  confirms.answer(id, approved);
 }
 
 let started = false;
@@ -106,6 +112,8 @@ async function startAgentBridge() {
     await onActivity((entry) => {
       activity.value = [...activity.value, entry].slice(-ACTIVITY_LIMIT);
     });
+    // Settings may have loaded the status before the tools were there.
+    if (status.value) status.value = await getStatus();
   } catch (e) {
     // Outside Tauri (plain browser dev) the plugin is not there.
     addLog('warn', 'agent', `Agent tools not registered: ${errorText(e)}`);

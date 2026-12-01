@@ -150,7 +150,9 @@ How it stays safe:
 - Tools take an `environment` such as `demo/staging` (the ids from `list_environments`). Read
   tools default to the environment selected in the app; write tools require it, so an agent
   never changes whatever happens to be on screen.
-- Every write asks you in the app first, naming the job and the environment. On a production
+- Every write asks you in the app first and lists every value it will send: environment, job,
+  old and new schedule, data and metadata. Long values are cut and hidden characters are shown
+  as escapes, and arguments the question could not show are refused. On a production
   environment you type the environment name to allow it. **Run without asking** turns the
   question off per tool, for every environment including production.
 - The agent never sees API keys, plugin headers or base URLs. Changes go through the same code

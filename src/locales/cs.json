@@ -172,17 +172,32 @@
       "denied": "zamítnuto"
     },
     "confirm": {
-      "prompt": "AI agent žádá: {summary}",
+      "prompt": "AI agent žádá o spuštění {tool}. Zkontrolujte všechny hodnoty:",
       "allow": "Povolit",
       "production": "PRODUKCE",
-      "trigger": "Spustit úlohu {job} teď na {env}?",
-      "pause": "Pozastavit úlohu {job} na {env}?",
-      "resume": "Obnovit úlohu {job} na {env}?",
-      "schedule": "Změnit plán úlohy {job} na {env} na „{cron}“?",
-      "scheduleZone": "Změnit plán úlohy {job} na {env} na „{cron}“ v zóně {timeZone}?",
-      "create": "Vytvořit úlohu „{name}“ ({type}) na {env} s plánem „{cron}“?",
-      "delete": "Smazat úlohu {job} na {env}? Tuto akci nelze vrátit.",
-      "invalid": "Požadavek je neplatný a selže: {error}"
+      "trigger": "Spustit tuto úlohu teď?",
+      "pause": "Pozastavit tuto úlohu?",
+      "resume": "Obnovit tuto úlohu s původním plánem?",
+      "schedule": "Změnit plán této úlohy?",
+      "schedulePaused": "Změnit plán, se kterým se tato pozastavená úloha obnoví? Zůstane pozastavená.",
+      "create": "Vytvořit tuto úlohu?",
+      "delete": "Smazat tuto úlohu? Tuto akci nelze vrátit.",
+      "invalid": "Požadavek je neplatný a selže: {error}",
+      "field": {
+        "environment": "Prostředí",
+        "job": "Úloha",
+        "name": "Název",
+        "type": "Typ úlohy",
+        "schedule": "Plán",
+        "timeZone": "Časová zóna",
+        "data": "Data",
+        "metadata": "Metadata"
+      },
+      "jobUnknown": "#{id} (název se nepodařilo načíst)",
+      "unknown": "neznámý",
+      "unchanged": "beze změny",
+      "none": "žádná",
+      "more": "(+{n} dalších znaků)"
     }
   },
   "settings": {

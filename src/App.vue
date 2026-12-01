@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import '@/composables/useDarkMode';
@@ -7,7 +7,7 @@ import { useApi } from '@/composables/useApi';
 import { usePlugins } from '@/composables/usePlugins';
 import { useJobEditor } from '@/composables/useJobEditor';
 import { useUpdates } from '@/composables/useUpdates';
-import { useAgentBridge } from '@/composables/useAgentBridge';
+import { useAgentBridge, type PendingConfirm } from '@/composables/useAgentBridge';
 import AppSidebar from '@/components/AppSidebar.vue';
 import JobFormModal from '@/components/JobFormModal.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
@@ -18,6 +18,11 @@ const { activePlugin, activeEnv, reload } = usePlugins();
 const { editorOpen, editingJob, closeEditor } = useJobEditor();
 const { update, dismissed, checkForUpdate } = useUpdates();
 const { currentConfirm, answerConfirm, startAgentBridge } = useAgentBridge();
+const shownConfirms = computed(() => (currentConfirm.value ? [currentConfirm.value] : []));
+
+function confirmMessage(pending: PendingConfirm) {
+  return `${t('agent.confirm.prompt', { tool: pending.request.tool })}\n\n${pending.request.summary}`;
+}
 
 onMounted(() => {
   reload();
@@ -80,16 +85,18 @@ onMounted(() => {
     <JobFormModal :visible="editorOpen" :job="editingJob" @close="closeEditor" />
 
     <!-- An AI agent asks to run a write tool. On production the user types the environment name.
-         The key remounts the dialog per request, so typed text never carries over. -->
+         v-for with a key remounts the dialog per request and binds the answer to the id of the
+         request that was rendered, never to whatever is current when the click lands. -->
     <ConfirmDialog
-      :key="currentConfirm?.request.id"
-      :visible="currentConfirm !== null"
-      :danger="currentConfirm?.env?.production || currentConfirm?.request.tool === 'delete_job'"
-      :message="t('agent.confirm.prompt', { summary: currentConfirm?.request.summary ?? '' })"
+      v-for="pending in shownConfirms"
+      :key="pending.id"
+      visible
+      :danger="pending.env?.production || pending.request.tool === 'delete_job'"
+      :message="confirmMessage(pending)"
       :confirm-label="t('agent.confirm.allow')"
-      :require-text="currentConfirm?.env?.production ? currentConfirm.env.name : null"
-      @confirm="answerConfirm(true)"
-      @cancel="answerConfirm(false)"
+      :require-text="pending.env?.production ? pending.env.name : null"
+      @confirm="answerConfirm(pending.id, true)"
+      @cancel="answerConfirm(pending.id, false)"
     />
   </div>
 </template>

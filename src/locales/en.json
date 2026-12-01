@@ -172,17 +172,32 @@
       "denied": "denied"
     },
     "confirm": {
-      "prompt": "An AI agent asks: {summary}",
+      "prompt": "An AI agent asks to run {tool}. Check every value:",
       "allow": "Allow",
       "production": "PRODUCTION",
-      "trigger": "Run job {job} now on {env}?",
-      "pause": "Pause job {job} on {env}?",
-      "resume": "Resume job {job} on {env}?",
-      "schedule": "Change the schedule of job {job} on {env} to \"{cron}\"?",
-      "scheduleZone": "Change the schedule of job {job} on {env} to \"{cron}\" in {timeZone}?",
-      "create": "Create job \"{name}\" ({type}) on {env} with schedule \"{cron}\"?",
-      "delete": "Delete job {job} on {env}? This cannot be undone.",
-      "invalid": "The request is invalid and will fail: {error}"
+      "trigger": "Run this job now?",
+      "pause": "Pause this job?",
+      "resume": "Resume this job with its original schedule?",
+      "schedule": "Change the schedule of this job?",
+      "schedulePaused": "Change the schedule this paused job resumes with? It stays paused.",
+      "create": "Create this job?",
+      "delete": "Delete this job? This cannot be undone.",
+      "invalid": "The request is invalid and will fail: {error}",
+      "field": {
+        "environment": "Environment",
+        "job": "Job",
+        "name": "Name",
+        "type": "Job type",
+        "schedule": "Schedule",
+        "timeZone": "Time zone",
+        "data": "Data",
+        "metadata": "Metadata"
+      },
+      "jobUnknown": "#{id} (name could not be loaded)",
+      "unknown": "unknown",
+      "unchanged": "unchanged",
+      "none": "none",
+      "more": "(+{n} more characters)"
     }
   },
   "settings": {

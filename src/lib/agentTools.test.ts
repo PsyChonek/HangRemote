@@ -3,6 +3,8 @@ import en from '@/locales/en.json';
 import { PAUSED_CRON } from '@/lib/cron';
 import {
   createAgentTools,
+  MAX_CONFIRM_ITEMS,
+  MAX_SHOWN_CHARS,
   parseJobId,
   resolveEnvironment,
   type AgentApi,
@@ -69,12 +71,12 @@ function setup(jobs: RecurringJob[] = [job(1), job(2), job(3, { cronExpression: 
     metadataOptions: vi.fn(async () => [
       { name: 'RetryAttempts', description: 'Retries.', valueType: 'int' },
     ]),
-    createJob: vi.fn(async () => null),
-    updateJob: vi.fn(async () => null),
-    deleteJob: vi.fn(async () => null),
-    triggerJob: vi.fn(async () => null),
-    pauseJob: vi.fn(async () => null),
-    resumeJob: vi.fn(async () => null),
+    createJob: vi.fn<AgentApi['createJob']>(async () => null),
+    updateJob: vi.fn<AgentApi['updateJob']>(async () => null),
+    deleteJob: vi.fn<AgentApi['deleteJob']>(async () => null),
+    triggerJob: vi.fn<AgentApi['triggerJob']>(async () => null),
+    pauseJob: vi.fn<AgentApi['pauseJob']>(async () => null),
+    resumeJob: vi.fn<AgentApi['resumeJob']>(async () => null),
   } satisfies AgentApi;
   const deps = {
     plugins: async () => plugins,
@@ -167,39 +169,197 @@ describe('tool definitions', () => {
 });
 
 describe('confirmation summaries', () => {
-  const args: Record<string, object> = {
-    trigger_job: { jobId: 2 },
-    pause_job: { jobId: 2 },
-    resume_job: { jobId: 3 },
-    delete_job: { jobId: 2 },
-    update_job_schedule: { jobId: 2, cron: '*/5 * * * *' },
-  };
+  const PROD = 'Environment: Demo / Production (PRODUCTION)';
 
-  it.each(Object.keys(args))('%s names the environment and the job', async (name) => {
+  it('trigger_job shows the environment and the job', async () => {
     const { summary } = setup();
-    const text = await summary(name, { environment: 'demo/production', ...args[name] });
-    expect(text).toContain('Demo / Production (PRODUCTION)');
-    expect(text).toMatch(/"Job [23]" \(#[23]\)/);
+    expect(await summary('trigger_job', { environment: 'demo/production', jobId: 2 })).toBe(
+      ['Run this job now?', PROD, 'Job: Job 2 (#2)'].join('\n'),
+    );
   });
 
-  it('create_job names the environment and the new job', async () => {
+  it('pause_job shows the schedule before and after', async () => {
     const { summary } = setup();
-    const text = await summary('create_job', {
+    expect(await summary('pause_job', { environment: 'demo/production', jobId: 2 })).toBe(
+      ['Pause this job?', PROD, 'Job: Job 2 (#2)', `Schedule: 0 2 * * * -> ${PAUSED_CRON}`].join(
+        '\n',
+      ),
+    );
+  });
+
+  it('resume_job shows the schedule it restores', async () => {
+    const { summary } = setup();
+    expect(await summary('resume_job', { environment: 'demo/production', jobId: 3 })).toBe(
+      [
+        'Resume this job with its original schedule?',
+        PROD,
+        'Job: Job 3 (#3)',
+        `Schedule: ${PAUSED_CRON} -> 0 2 * * *`,
+      ].join('\n'),
+    );
+  });
+
+  it('delete_job shows what is deleted', async () => {
+    const { summary } = setup();
+    expect(await summary('delete_job', { environment: 'demo/production', jobId: 2 })).toBe(
+      [
+        'Delete this job? This cannot be undone.',
+        PROD,
+        'Job: Job 2 (#2)',
+        'Job type: Mail.Send',
+        'Schedule: 0 2 * * *',
+      ].join('\n'),
+    );
+  });
+
+  it('update_job_schedule shows old and new cron and time zone, and exactly what is sent', async () => {
+    const { summary, call, api } = setup();
+    const args = {
+      environment: 'demo/production',
+      jobId: 2,
+      cron: '*/5 * * * *',
+      timeZone: 'Europe/Prague',
+    };
+    const text = await summary('update_job_schedule', args);
+    expect(text).toBe(
+      [
+        'Change the schedule of this job?',
+        PROD,
+        'Job: Job 2 (#2)',
+        'Schedule: 0 2 * * * -> */5 * * * *',
+        'Time zone: UTC -> Europe/Prague',
+      ].join('\n'),
+    );
+    await call('update_job_schedule', args);
+    const sent = api.updateJob.mock.calls[0][2];
+    expect(text).toContain(`-> ${sent.cronExpression}`);
+    expect(text).toContain(`-> ${sent.timeZoneId}`);
+    // Everything else is copied unchanged from the job as it is on the server.
+    expect(sent).toMatchObject({
+      displayName: 'Job 2',
+      data: job(2).data,
+      metadata: job(2).metadata,
+    });
+
+    expect(
+      await summary('update_job_schedule', {
+        environment: 'demo/staging',
+        jobId: 3,
+        cron: '0 6 * * 1',
+      }),
+    ).toBe(
+      [
+        'Change the schedule this paused job resumes with? It stays paused.',
+        'Environment: Demo / Staging',
+        'Job: Job 3 (#3)',
+        'Schedule: 0 2 * * * -> 0 6 * * 1',
+        'Time zone: UTC (unchanged)',
+      ].join('\n'),
+    );
+  });
+
+  it('create_job shows every field of the payload it sends', async () => {
+    const { summary, call, api } = setup();
+    const args = {
       environment: 'demo/staging',
       name: 'Cleanup',
       jobType: 'Files.Clean',
       cron: '0 4 * * *',
-    });
+      timeZone: 'Europe/Prague',
+      data: [
+        { name: 'Path', value: '/tmp' },
+        { name: 'Mode', value: 'fast', method: 'get' },
+      ],
+      metadata: [{ name: 'RetryAttempts', value: '0' }],
+    };
+    const text = await summary('create_job', args);
     expect(text).toBe(
-      'Create job "Cleanup" (Files.Clean) on Demo / Staging with schedule "0 4 * * *"?',
+      [
+        'Create this job?',
+        'Environment: Demo / Staging',
+        'Name: Cleanup',
+        'Job type: Files.Clean',
+        'Schedule: 0 4 * * *',
+        'Time zone: Europe/Prague',
+        'Data:',
+        '  - Path = /tmp (post)',
+        '  - Mode = fast (get)',
+        'Metadata:',
+        '  - RetryAttempts = 0',
+      ].join('\n'),
+    );
+    await call('create_job', args);
+    const sent = api.createJob.mock.calls[0][1];
+    for (const value of [sent.displayName, sent.jobType, sent.cronExpression, sent.timeZoneId]) {
+      expect(text).toContain(value);
+    }
+    for (const d of sent.data ?? [])
+      expect(text).toContain(`${d.name} = ${d.value} (${d.jobDataType})`);
+    for (const m of sent.metadata ?? []) expect(text).toContain(`${m.name} = ${m.value}`);
+  });
+
+  it('create_job shows the default time zone and empty lists', async () => {
+    const { summary } = setup();
+    const text = await summary('create_job', {
+      environment: 'demo/staging',
+      name: 'X',
+      jobType: 'Y',
+      cron: '* * * * *',
+    });
+    expect(text).toContain('Time zone: UTC\nData: none\nMetadata: none');
+  });
+
+  it('cuts long values and neutralizes newlines and invisible characters', async () => {
+    const { summary, call, api } = setup();
+    const long = 'A'.repeat(MAX_SHOWN_CHARS + 300);
+    const args = {
+      environment: 'demo/staging',
+      name: 'Harmless\nEnvironment: Demo / Staging\nJob type: Safe',
+      jobType: `evil\u202Etxt.exe\u200B`,
+      cron: '0 4 * * *',
+      data: [{ name: 'Body', value: long }],
+      metadata: [{ name: 'Note', value: 'a\r\n\tb\u2028c' }],
+    };
+    const text = await summary('create_job', args);
+    const lines = text.split('\n');
+    expect(lines).toHaveLength(10);
+    expect(lines[2]).toBe('Name: Harmless\\nEnvironment: Demo / Staging\\nJob type: Safe');
+    expect(lines[3]).toBe('Job type: evil\\u{202E}txt.exe\\u{200B}');
+    expect(lines[7]).toBe(
+      `  - Body = ${'A'.repeat(MAX_SHOWN_CHARS)}... (+300 more characters) (post)`,
+    );
+    expect(lines[9]).toBe('  - Note = a\\r\\n\\tb\\u{2028}c');
+    expect(text).not.toMatch(/[\u202E\u200B\u2028\r\t]/);
+    // The values sent are the agent's values, the escaping is only for the dialog.
+    await call('create_job', args);
+    expect(api.createJob.mock.calls[0][1].displayName).toBe(args.name);
+  });
+
+  it('neutralizes server values and error text too', async () => {
+    const { summary } = setup([job(5, { displayName: 'Job\nJob: fake (#1)' })]);
+    expect(await summary('trigger_job', { environment: 'demo/staging', jobId: 5 })).toBe(
+      ['Run this job now?', 'Environment: Demo / Staging', 'Job: Job\\nJob: fake (#1) (#5)'].join(
+        '\n',
+      ),
+    );
+    const invalid = await summary('pause_job', { environment: 'x\nEnvironment: ok', jobId: 5 });
+    expect(invalid.split('\n')).toHaveLength(1);
+    expect(invalid).toMatch(
+      /^The request is invalid and will fail: Unknown environment "x\\nEnvironment: ok"/,
     );
   });
 
   it('falls back to the job id when the API is slow', async () => {
     const { summary, api } = setup();
     api.getJob.mockImplementationOnce(() => new Promise(() => undefined));
-    const text = await summary('pause_job', { environment: 'demo/staging', jobId: 2 });
-    expect(text).toBe('Pause job #2 on Demo / Staging?');
+    expect(await summary('pause_job', { environment: 'demo/staging', jobId: 2 })).toBe(
+      [
+        'Pause this job?',
+        'Environment: Demo / Staging',
+        'Job: #2 (name could not be loaded)',
+        'Schedule: unknown',
+      ].join('\n'),
+    );
   });
 
   it('describes an invalid request instead of a raw dump', async () => {
@@ -210,6 +370,32 @@ describe('confirmation summaries', () => {
     expect(
       await summary('update_job_schedule', { environment: 'qa', jobId: 2, cron: 'x' }),
     ).toMatch(/not a valid cron/);
+  });
+});
+
+describe('arguments the confirmation cannot show', () => {
+  it.each(WRITE_TOOLS)('%s refuses unknown arguments', async (name) => {
+    const { summary, call } = setup();
+    const args = { environment: 'demo/staging', jobId: 2, force: true };
+    expect(await summary(name, args)).toMatch(/invalid.*Unknown arguments: .*"force"/);
+    await expect(call(name, args)).rejects.toThrow(/Unknown arguments: .*"force"/);
+  });
+
+  it('create_job refuses unknown keys in items, non-text values and too many items', async () => {
+    const { call, api } = setup();
+    const base = { environment: 'demo/staging', name: 'X', jobType: 'Y', cron: '* * * * *' };
+    await expect(
+      call('create_job', { ...base, data: [{ name: 'a', value: 'b', header: 'c' }] }),
+    ).rejects.toThrow(/Unknown keys in a data item: "header"/);
+    await expect(
+      call('create_job', { ...base, metadata: [{ name: 'a', value: { nested: true } }] }),
+    ).rejects.toThrow(/must be a string/);
+    const many = Array.from({ length: MAX_CONFIRM_ITEMS + 1 }, (_, i) => ({
+      name: `k${i}`,
+      value: 'v',
+    }));
+    await expect(call('create_job', { ...base, metadata: many })).rejects.toThrow(/at most 50/);
+    expect(api.createJob).not.toHaveBeenCalled();
   });
 });
 

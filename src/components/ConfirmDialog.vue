@@ -41,7 +41,9 @@ const canConfirm = computed(() => !props.requireText || typed.value.trim() === p
         class="card mx-4 w-full max-w-md p-6 shadow-xl"
         @submit.prevent="canConfirm && emit('confirm')"
       >
-        <p class="mb-4 text-sm text-gray-700 dark:text-gray-300">{{ message }}</p>
+        <p class="mb-4 text-sm break-words whitespace-pre-line text-gray-700 dark:text-gray-300">
+          {{ message }}
+        </p>
         <div v-if="requireText" class="mb-4">
           <label class="label">{{ t('confirm.typeToConfirm', { text: requireText }) }}</label>
           <input v-model="typed" class="input" autofocus spellcheck="false" />

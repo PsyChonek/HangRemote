@@ -131,30 +131,103 @@ export function parseCronArg(args: Args, name = 'cron'): string {
   return cron;
 }
 
-function parseDataItems(value: unknown): JobDataItem[] {
+/**
+ * Refuses arguments the tool does not know. Write tools show every argument in the confirmation,
+ * so anything they could not show must not be accepted either.
+ */
+function rejectUnknown(args: Args, allowed: string[], where = 'arguments'): void {
+  const unknown = Object.keys(args).filter((key) => !allowed.includes(key));
+  if (unknown.length) {
+    throw new Error(
+      `Unknown ${where}: ${unknown.map((key) => JSON.stringify(key)).join(', ')}. Allowed: ${allowed.join(', ')}.`,
+    );
+  }
+}
+
+function scalarString(item: Args, name: string, where: string): string {
+  const value = item[name];
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  throw new Error(`"${where}.${name}" must be a string.`);
+}
+
+/** Most items a confirmation lists. Larger requests are refused instead of shown partially. */
+export const MAX_CONFIRM_ITEMS = 50;
+
+function itemArray(value: unknown, name: string): Args[] {
   if (value === undefined || value === null) return [];
-  if (!Array.isArray(value)) throw new Error('"data" must be an array.');
-  return value.map((raw) => {
-    const item = asArgs(raw);
+  if (!Array.isArray(value)) throw new Error(`"${name}" must be an array.`);
+  if (value.length > MAX_CONFIRM_ITEMS) {
+    throw new Error(
+      `"${name}" has ${value.length} items, at most ${MAX_CONFIRM_ITEMS} are allowed.`,
+    );
+  }
+  return value.map(asArgs);
+}
+
+function parseDataItems(value: unknown): JobDataItem[] {
+  return itemArray(value, 'data').map((item) => {
+    rejectUnknown(item, ['name', 'value', 'method'], 'keys in a data item');
     const method = optionalString(item, 'method') ?? 'post';
     if (method !== 'get' && method !== 'post') {
       throw new Error('"data[].method" must be "get" or "post".');
     }
     return {
       name: requiredString(item, 'name'),
-      value: String(item.value ?? ''),
+      value: scalarString(item, 'value', 'data[]'),
       jobDataType: method,
     };
   });
 }
 
 function parseMetadataItems(value: unknown): MetadataItem[] {
-  if (value === undefined || value === null) return [];
-  if (!Array.isArray(value)) throw new Error('"metadata" must be an array.');
-  return value.map((raw) => {
-    const item = asArgs(raw);
-    return { name: requiredString(item, 'name'), value: String(item.value ?? '') };
+  return itemArray(value, 'metadata').map((item) => {
+    rejectUnknown(item, ['name', 'value'], 'keys in a metadata item');
+    return { name: requiredString(item, 'name'), value: scalarString(item, 'value', 'metadata[]') };
   });
+}
+
+// ---- Confirmation text ----------------------------------------------------------------------
+
+/** Characters of one value a confirmation shows before it cuts the rest. */
+export const MAX_SHOWN_CHARS = 200;
+
+// Control, format (bidi overrides, zero-width) and line/paragraph separator characters.
+const INVISIBLE = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+const ESCAPES: Record<string, string> = { '\n': '\\n', '\r': '\\r', '\t': '\\t' };
+
+/**
+ * Shows a value from the agent or the server on one line: invisible characters become visible
+ * escapes (\n, \u{202E}), so a value cannot fake extra lines or reorder text, and long values are
+ * cut with the number of hidden characters.
+ */
+export function displayValue(
+  value: string,
+  more: (hidden: number) => string,
+  max = MAX_SHOWN_CHARS,
+): string {
+  const chars = Array.from(value);
+  const shown = chars
+    .slice(0, max)
+    .map((ch) =>
+      INVISIBLE.test(ch)
+        ? (ESCAPES[ch] ?? `\\u{${ch.codePointAt(0)!.toString(16).toUpperCase()}}`)
+        : ch,
+    )
+    .join('');
+  return chars.length > max ? `${shown}... ${more(chars.length - max)}` : shown;
+}
+
+/** One labelled value per line; lists get one indented line per item. */
+export type SummaryField = [label: string, value: string | string[]];
+
+export function renderSummary(title: string, fields: SummaryField[], none: string): string {
+  const lines = fields.map(([label, value]) => {
+    if (!Array.isArray(value)) return `${label}: ${value}`;
+    if (!value.length) return `${label}: ${none}`;
+    return [`${label}:`, ...value.map((item) => `  - ${item}`)].join('\n');
+  });
+  return [title, ...lines].join('\n');
 }
 
 // ---- Environments ---------------------------------------------------------------------------
@@ -333,11 +406,6 @@ const timeZoneProperty = {
     'Windows ("Central Europe Standard Time") or IANA ("Europe/Prague") time zone id the cron runs in.',
 };
 
-interface WriteContext {
-  args: Args;
-  env: ResolvedEnvironment;
-}
-
 export function createAgentTools(deps: AgentToolDeps): Tool[] {
   const { api, t } = deps;
   const lookupMs = deps.summaryLookupMs ?? 3000;
@@ -351,17 +419,34 @@ export function createAgentTools(deps: AgentToolDeps): Tool[] {
     );
   }
 
-  function envLabel(env: ResolvedEnvironment) {
-    return env.production ? `${env.label} (${t('agent.confirm.production')})` : env.label;
+  const show = (value: string) =>
+    displayValue(value, (hidden) => t('agent.confirm.more', { n: hidden }));
+  const unknown = () => t('agent.confirm.unknown');
+
+  function envField(env: ResolvedEnvironment): SummaryField {
+    const label = show(env.label);
+    return [
+      t('agent.confirm.field.environment'),
+      env.production ? `${label} (${t('agent.confirm.production')})` : label,
+    ];
   }
 
-  /** Name for the confirmation text. Falls back to the id when the API is slow or fails. */
-  async function confirmJobLabel(env: ResolvedEnvironment, jobId: number): Promise<string> {
+  /** The job as it is now, for the confirmation. null when the API is slow or fails. */
+  async function lookupJob(env: ResolvedEnvironment, jobId: number) {
     try {
-      return jobLabel(await withTimeout(api.getJob(env.target, jobId), lookupMs));
+      return await withTimeout(api.getJob(env.target, jobId), lookupMs);
     } catch {
-      return `#${jobId}`;
+      return null;
     }
+  }
+
+  function jobField(jobId: number, job: RecurringJob | null): SummaryField {
+    return [
+      t('agent.confirm.field.job'),
+      job?.displayName
+        ? `${show(job.displayName)} (#${jobId})`
+        : t('agent.confirm.jobUnknown', { id: jobId }),
+    ];
   }
 
   function refresh(env: ResolvedEnvironment) {
@@ -370,21 +455,26 @@ export function createAgentTools(deps: AgentToolDeps): Tool[] {
   }
 
   /**
-   * A write tool: environment is required, the user confirms with `summary` first. The plugin has
-   * no way to reject a call before the confirmation, so invalid arguments are described in the
-   * dialog and the handler then fails with the same error.
+   * A write tool: environment is required and the user confirms first. `parse` turns the
+   * arguments into exactly what `run` sends, and `summary` shows all of it, so what the user
+   * approves is what runs. Unknown arguments are refused. The plugin cannot reject a call before
+   * asking, so an invalid request is shown as such and the handler then fails with the same error.
    */
-  function writeTool(spec: {
+  function writeTool<P>(spec: {
     name: string;
     description: string;
     properties: Record<string, unknown>;
     required: string[];
-    summary(ctx: WriteContext): Promise<string>;
-    run(ctx: WriteContext): Promise<string>;
+    parse(args: Args): P;
+    summary(env: ResolvedEnvironment, plan: P): Promise<string>;
+    run(env: ResolvedEnvironment, plan: P): Promise<string>;
   }): Tool {
-    const context = async (raw: unknown): Promise<WriteContext> => {
+    const allowed = ['environment', ...Object.keys(spec.properties)];
+    const prepare = async (raw: unknown) => {
       const args = asArgs(raw);
-      return { args, env: await environmentFor(args, true) };
+      const env = await environmentFor(args, true);
+      rejectUnknown(args, allowed);
+      return { env, plan: spec.parse(args) };
     };
     return {
       name: spec.name,
@@ -394,23 +484,26 @@ export function createAgentTools(deps: AgentToolDeps): Tool[] {
         type: 'object',
         properties: { environment: environmentWrite, ...spec.properties },
         required: ['environment', ...spec.required],
+        additionalProperties: false,
       },
       confirmSummary: async (raw) => {
         try {
-          return await spec.summary(await context(raw));
+          const { env, plan } = await prepare(raw);
+          return await spec.summary(env, plan);
         } catch (e) {
           return t('agent.confirm.invalid', {
-            error: e instanceof Error ? e.message : String(e),
+            error: show(e instanceof Error ? e.message : String(e)),
           });
         }
       },
-      handler: async (raw) => spec.run(await context(raw)),
+      handler: async (raw) => {
+        const { env, plan } = await prepare(raw);
+        return spec.run(env, plan);
+      },
     };
   }
 
-  async function loadJob(ctx: WriteContext) {
-    return api.getJob(ctx.env.target, parseJobId(ctx.args.jobId));
-  }
+  const parseJob = (args: Args) => ({ jobId: parseJobId(args.jobId) });
 
   return [
     {
@@ -526,15 +619,17 @@ export function createAgentTools(deps: AgentToolDeps): Tool[] {
         'Run a job once now, outside its schedule. The user confirms first. The job runs in the background; check lastExecution with get_job later.',
       properties: { jobId: jobIdProperty },
       required: ['jobId'],
-      summary: async ({ args, env }) =>
-        t('agent.confirm.trigger', {
-          job: await confirmJobLabel(env, parseJobId(args.jobId)),
-          env: envLabel(env),
-        }),
-      run: async (ctx) => {
-        const job = await loadJob(ctx);
-        await api.triggerJob(ctx.env.target, job.jobId);
-        return `Triggered job ${jobLabel(job)} on ${ctx.env.label}.`;
+      parse: parseJob,
+      summary: async (env, { jobId }) =>
+        renderSummary(
+          t('agent.confirm.trigger'),
+          [envField(env), jobField(jobId, await lookupJob(env, jobId))],
+          t('agent.confirm.none'),
+        ),
+      run: async (env, { jobId }) => {
+        const job = await api.getJob(env.target, jobId);
+        await api.triggerJob(env.target, job.jobId);
+        return `Triggered job ${jobLabel(job)} on ${env.label}.`;
       },
     }),
     writeTool({
@@ -543,17 +638,28 @@ export function createAgentTools(deps: AgentToolDeps): Tool[] {
         'Pause a job so it never runs until resumed. Uses the app convention: the cron becomes "0 0 31 2 *" and the previous cron is kept in the _originalCron metadata. The user confirms first.',
       properties: { jobId: jobIdProperty },
       required: ['jobId'],
-      summary: async ({ args, env }) =>
-        t('agent.confirm.pause', {
-          job: await confirmJobLabel(env, parseJobId(args.jobId)),
-          env: envLabel(env),
-        }),
-      run: async (ctx) => {
-        const job = await loadJob(ctx);
+      parse: parseJob,
+      summary: async (env, { jobId }) => {
+        const job = await lookupJob(env, jobId);
+        return renderSummary(
+          t('agent.confirm.pause'),
+          [
+            envField(env),
+            jobField(jobId, job),
+            [
+              t('agent.confirm.field.schedule'),
+              job ? `${show(job.cronExpression)} -> ${PAUSED_CRON}` : unknown(),
+            ],
+          ],
+          t('agent.confirm.none'),
+        );
+      },
+      run: async (env, { jobId }) => {
+        const job = await api.getJob(env.target, jobId);
         if (isPaused(job)) return `Job ${jobLabel(job)} is already paused.`;
-        await api.pauseJob(ctx.env.target, job);
-        refresh(ctx.env);
-        return `Paused job ${jobLabel(job)} on ${ctx.env.label}. resume_job restores "${job.cronExpression}".`;
+        await api.pauseJob(env.target, job);
+        refresh(env);
+        return `Paused job ${jobLabel(job)} on ${env.label}. resume_job restores "${job.cronExpression}".`;
       },
     }),
     writeTool({
@@ -562,25 +668,39 @@ export function createAgentTools(deps: AgentToolDeps): Tool[] {
         'Resume a paused job with the schedule it had before it was paused. The user confirms first.',
       properties: { jobId: jobIdProperty },
       required: ['jobId'],
-      summary: async ({ args, env }) =>
-        t('agent.confirm.resume', {
-          job: await confirmJobLabel(env, parseJobId(args.jobId)),
-          env: envLabel(env),
-        }),
-      run: async (ctx) => {
-        const job = await loadJob(ctx);
+      parse: parseJob,
+      summary: async (env, { jobId }) => {
+        const job = await lookupJob(env, jobId);
+        const original = job && deps.originalCron(job, env.id);
+        return renderSummary(
+          t('agent.confirm.resume'),
+          [
+            envField(env),
+            jobField(jobId, job),
+            [
+              t('agent.confirm.field.schedule'),
+              job
+                ? `${show(job.cronExpression)} -> ${original ? show(original) : unknown()}`
+                : unknown(),
+            ],
+          ],
+          t('agent.confirm.none'),
+        );
+      },
+      run: async (env, { jobId }) => {
+        const job = await api.getJob(env.target, jobId);
         if (!isPaused(job)) {
           return `Job ${jobLabel(job)} is not paused, its schedule is "${job.cronExpression}".`;
         }
-        const original = deps.originalCron(job, ctx.env.id);
+        const original = deps.originalCron(job, env.id);
         if (!original) {
           throw new Error(
             `The schedule job ${jobLabel(job)} had before the pause is unknown. Set one with update_job_schedule (the job stays paused), then call resume_job.`,
           );
         }
-        await api.resumeJob(ctx.env.target, job);
-        refresh(ctx.env);
-        return `Resumed job ${jobLabel(job)} on ${ctx.env.label} with schedule "${original}".`;
+        await api.resumeJob(env.target, job);
+        refresh(env);
+        return `Resumed job ${jobLabel(job)} on ${env.label} with schedule "${original}".`;
       },
     }),
     writeTool({
@@ -589,28 +709,45 @@ export function createAgentTools(deps: AgentToolDeps): Tool[] {
         'Change the cron (and optionally the time zone) of a job. A paused job stays paused and resume_job will use the new schedule. The user confirms first.',
       properties: { jobId: jobIdProperty, cron: cronProperty, timeZone: timeZoneProperty },
       required: ['jobId', 'cron'],
-      summary: async ({ args, env }) => {
-        const cron = parseCronArg(args);
-        const jobId = parseJobId(args.jobId);
-        const timeZone = optionalString(args, 'timeZone');
-        return t(timeZone ? 'agent.confirm.scheduleZone' : 'agent.confirm.schedule', {
-          job: await confirmJobLabel(env, jobId),
-          env: envLabel(env),
-          cron,
-          timeZone,
-        });
+      parse: (args) => ({
+        jobId: parseJobId(args.jobId),
+        cron: parseCronArg(args),
+        timeZone: optionalString(args, 'timeZone'),
+      }),
+      summary: async (env, { jobId, cron, timeZone }) => {
+        const job = await lookupJob(env, jobId);
+        const paused = job !== null && isPaused(job);
+        // A paused job keeps the pause cron; the change is to the cron resume_job restores.
+        const oldCron = job && (paused ? deps.originalCron(job, env.id) : job.cronExpression);
+        const oldZone = job?.timeZoneId;
+        return renderSummary(
+          t(paused ? 'agent.confirm.schedulePaused' : 'agent.confirm.schedule'),
+          [
+            envField(env),
+            jobField(jobId, job),
+            [
+              t('agent.confirm.field.schedule'),
+              `${oldCron ? show(oldCron) : unknown()} -> ${show(cron)}`,
+            ],
+            [
+              t('agent.confirm.field.timeZone'),
+              timeZone === undefined
+                ? `${oldZone ? show(oldZone) : unknown()} (${t('agent.confirm.unchanged')})`
+                : `${oldZone ? show(oldZone) : unknown()} -> ${show(timeZone)}`,
+            ],
+          ],
+          t('agent.confirm.none'),
+        );
       },
-      run: async (ctx) => {
-        const cron = parseCronArg(ctx.args);
-        const timeZone = optionalString(ctx.args, 'timeZone');
-        const job = await loadJob(ctx);
+      run: async (env, { jobId, cron, timeZone }) => {
+        const job = await api.getJob(env.target, jobId);
         const updated = { ...job, cronExpression: cron, timeZoneId: timeZone ?? job.timeZoneId };
         const paused = isPaused(job);
         if (paused) {
           // Pausing the job with the new cron stores it as the one resume_job restores.
-          await api.pauseJob(ctx.env.target, updated);
+          await api.pauseJob(env.target, updated);
         } else {
-          await api.updateJob(ctx.env.target, job.jobId, {
+          await api.updateJob(env.target, job.jobId, {
             displayName: job.displayName,
             jobType: job.jobType,
             cronExpression: cron,
@@ -619,17 +756,16 @@ export function createAgentTools(deps: AgentToolDeps): Tool[] {
             metadata: job.metadata,
           });
         }
-        refresh(ctx.env);
+        refresh(env);
         const words = describeCron(cron, 'en');
         return paused
-          ? `Job ${jobLabel(job)} on ${ctx.env.label} stays paused. resume_job will now restore "${cron}"${words ? ` (${words})` : ''}.`
-          : `Job ${jobLabel(job)} on ${ctx.env.label} now runs "${cron}"${words ? ` (${words})` : ''} in ${updated.timeZoneId}.`;
+          ? `Job ${jobLabel(job)} on ${env.label} stays paused. resume_job will now restore "${cron}"${words ? ` (${words})` : ''}.`
+          : `Job ${jobLabel(job)} on ${env.label} now runs "${cron}"${words ? ` (${words})` : ''} in ${updated.timeZoneId}.`;
       },
     }),
     writeTool({
       name: 'create_job',
-      description:
-        'Create a recurring job. The user confirms first. The API does not return the new id; find it with list_jobs and a filter.',
+      description: `Create a recurring job. The user confirms first and sees every value. At most ${MAX_CONFIRM_ITEMS} data and ${MAX_CONFIRM_ITEMS} metadata items. The API does not return the new id; find it with list_jobs and a filter.`,
       properties: {
         name: { type: 'string', description: 'Display name.' },
         jobType: { type: 'string', description: 'What the server runs, see get_catalog "types".' },
@@ -641,6 +777,7 @@ export function createAgentTools(deps: AgentToolDeps): Tool[] {
         data: {
           type: 'array',
           description: 'Job parameters.',
+          maxItems: MAX_CONFIRM_ITEMS,
           items: {
             type: 'object',
             properties: {
@@ -649,35 +786,53 @@ export function createAgentTools(deps: AgentToolDeps): Tool[] {
               method: { type: 'string', enum: ['get', 'post'], description: 'Default post.' },
             },
             required: ['name', 'value'],
+            additionalProperties: false,
           },
         },
         metadata: {
           type: 'array',
           description: 'Metadata, see get_catalog "metadata" for documented keys.',
+          maxItems: MAX_CONFIRM_ITEMS,
           items: {
             type: 'object',
             properties: { name: { type: 'string' }, value: { type: 'string' } },
             required: ['name', 'value'],
+            additionalProperties: false,
           },
         },
       },
       required: ['name', 'jobType', 'cron'],
-      summary: async ({ args, env }) =>
-        t('agent.confirm.create', {
-          name: requiredString(args, 'name'),
-          type: requiredString(args, 'jobType'),
-          cron: parseCronArg(args),
-          env: envLabel(env),
-        }),
-      run: async ({ args, env }) => {
-        const payload: CreateJobPayload = {
-          displayName: requiredString(args, 'name'),
-          jobType: requiredString(args, 'jobType'),
-          cronExpression: parseCronArg(args),
-          timeZoneId: optionalString(args, 'timeZone') ?? 'UTC',
-          data: parseDataItems(args.data),
-          metadata: parseMetadataItems(args.metadata),
-        };
+      parse: (args): CreateJobPayload => ({
+        displayName: requiredString(args, 'name'),
+        jobType: requiredString(args, 'jobType'),
+        cronExpression: parseCronArg(args),
+        timeZoneId: optionalString(args, 'timeZone') ?? 'UTC',
+        data: parseDataItems(args.data),
+        metadata: parseMetadataItems(args.metadata),
+      }),
+      summary: async (env, payload) =>
+        renderSummary(
+          t('agent.confirm.create'),
+          [
+            envField(env),
+            [t('agent.confirm.field.name'), show(payload.displayName)],
+            [t('agent.confirm.field.type'), show(payload.jobType)],
+            [t('agent.confirm.field.schedule'), show(payload.cronExpression)],
+            [t('agent.confirm.field.timeZone'), show(payload.timeZoneId)],
+            [
+              t('agent.confirm.field.data'),
+              (payload.data ?? []).map(
+                (d) => `${show(d.name)} = ${show(d.value)} (${d.jobDataType})`,
+              ),
+            ],
+            [
+              t('agent.confirm.field.metadata'),
+              (payload.metadata ?? []).map((m) => `${show(m.name)} = ${show(m.value)}`),
+            ],
+          ],
+          t('agent.confirm.none'),
+        ),
+      run: async (env, payload) => {
         await api.createJob(env.target, payload);
         refresh(env);
         return `Created job "${payload.displayName}" on ${env.label}.`;
@@ -689,16 +844,25 @@ export function createAgentTools(deps: AgentToolDeps): Tool[] {
         'Delete a job permanently. Prefer pause_job when the job may be needed again. The user confirms first.',
       properties: { jobId: jobIdProperty },
       required: ['jobId'],
-      summary: async ({ args, env }) =>
-        t('agent.confirm.delete', {
-          job: await confirmJobLabel(env, parseJobId(args.jobId)),
-          env: envLabel(env),
-        }),
-      run: async (ctx) => {
-        const job = await loadJob(ctx);
-        await api.deleteJob(ctx.env.target, job.jobId);
-        refresh(ctx.env);
-        return `Deleted job ${jobLabel(job)} on ${ctx.env.label}.`;
+      parse: parseJob,
+      summary: async (env, { jobId }) => {
+        const job = await lookupJob(env, jobId);
+        return renderSummary(
+          t('agent.confirm.delete'),
+          [
+            envField(env),
+            jobField(jobId, job),
+            [t('agent.confirm.field.type'), job ? show(job.jobType) : unknown()],
+            [t('agent.confirm.field.schedule'), job ? show(job.cronExpression) : unknown()],
+          ],
+          t('agent.confirm.none'),
+        );
+      },
+      run: async (env, { jobId }) => {
+        const job = await api.getJob(env.target, jobId);
+        await api.deleteJob(env.target, job.jobId);
+        refresh(env);
+        return `Deleted job ${jobLabel(job)} on ${env.label}.`;
       },
     }),
   ];
