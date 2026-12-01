@@ -57,21 +57,22 @@ function setMode(next: CronMode | 'custom') {
   builder.value = next === 'custom' ? null : defaultBuilder(next);
 }
 
-const time = computed({
-  get() {
-    const b = builder.value;
-    if (!b || !('hour' in b)) return '00:00';
-    return `${String(b.hour).padStart(2, '0')}:${String(b.minute).padStart(2, '0')}`;
-  },
-  set(value: string) {
-    const [h, m] = value.split(':').map(Number);
-    const b = builder.value;
-    if (b && 'hour' in b && !Number.isNaN(h) && !Number.isNaN(m)) {
-      b.hour = h;
-      b.minute = m;
-    }
+// 24-hour pickers; a native time input would follow the OS locale and show AM/PM.
+const hour = computed({
+  get: () => (builder.value && 'hour' in builder.value ? builder.value.hour : 0),
+  set: (value: number) => {
+    if (builder.value && 'hour' in builder.value) builder.value.hour = value;
   },
 });
+
+const minute = computed({
+  get: () => (builder.value && 'minute' in builder.value ? builder.value.minute : 0),
+  set: (value: number) => {
+    if (builder.value && 'minute' in builder.value) builder.value.minute = value;
+  },
+});
+
+const pad = (n: number) => String(n).padStart(2, '0');
 
 function toggleDay(day: number) {
   const b = builder.value;
@@ -88,7 +89,7 @@ function dayName(day: number) {
 
 const isPaused = computed(() => model.value.trim() === PAUSED_CRON);
 const description = computed(() => describeCron(model.value, locale.value));
-const preview = computed(() => previewCron(model.value, props.timeZoneId, 8));
+const preview = computed(() => previewCron(model.value, props.timeZoneId, 5));
 
 const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const previewZone = computed(() => preview.value.timeZone ?? 'UTC');
@@ -175,7 +176,15 @@ function formatRun(date: Date, timeZone: string) {
           </select>
         </template>
         <span>{{ t('cron.at') }}</span>
-        <input v-model="time" type="time" class="input-sm" />
+        <span class="inline-flex items-center gap-1">
+          <select v-model.number="hour" class="input-sm font-mono" :aria-label="t('cron.hour')">
+            <option v-for="h in 24" :key="h" :value="h - 1">{{ pad(h - 1) }}</option>
+          </select>
+          <span class="font-mono">:</span>
+          <select v-model.number="minute" class="input-sm font-mono" :aria-label="t('cron.minute')">
+            <option v-for="m in 60" :key="m" :value="m - 1">{{ pad(m - 1) }}</option>
+          </select>
+        </span>
         <span
           v-if="builder.mode === 'monthly' && builder.day > 28"
           class="text-xs text-amber-600 dark:text-amber-400"
@@ -185,9 +194,15 @@ function formatRun(date: Date, timeZone: string) {
       </template>
     </div>
 
-    <div class="flex flex-wrap gap-1">
-      <span class="mr-1 text-xs text-gray-400">{{ t('cron.presets') }}:</span>
-      <button v-for="p in PRESETS" :key="p.key" type="button" class="link" @click="model = p.cron">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="mr-1 text-xs text-gray-400">{{ t('cron.presets') }}</span>
+      <button
+        v-for="p in PRESETS"
+        :key="p.key"
+        type="button"
+        class="rounded-full border border-gray-200 px-2.5 py-0.5 text-xs text-gray-600 transition-colors hover:border-blue-400 hover:text-blue-600 dark:border-gray-600 dark:text-gray-300 dark:hover:border-blue-400 dark:hover:text-blue-400"
+        @click="model = p.cron"
+      >
         {{ t(`cron.preset.${p.key}`) }}
       </button>
     </div>

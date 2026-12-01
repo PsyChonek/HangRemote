@@ -43,3 +43,22 @@
     @apply rounded bg-gray-100 px-1.5 py-0.5 font-mono text-sm dark:bg-gray-700;
   }
 }
+
+/* Native controls and scrollbars follow the theme; thin scrollbars that sit inside the content. */
+:root {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(156 163 175 / 0.45) transparent;
+}
+
+html,
+body {
+  overflow: hidden;
+}

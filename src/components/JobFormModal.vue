@@ -166,44 +166,53 @@ async function handleSubmit() {
       v-if="visible"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm"
       @click.self="emit('close')"
+      @keydown.esc="emit('close')"
     >
-      <div class="card mx-4 max-h-[90vh] w-full max-w-3xl overflow-y-auto p-6 shadow-xl">
-        <h3 class="mb-4 text-base font-semibold text-gray-800 dark:text-gray-100">
-          {{ job ? t('job.editTitle') : t('job.newTitle') }}
-        </h3>
-
+      <form
+        class="card mx-4 flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden shadow-2xl"
+        @submit.prevent="handleSubmit"
+      >
         <div
-          v-if="draftLoaded"
-          class="mb-4 flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 px-3 py-2 dark:border-amber-700 dark:bg-amber-900/20"
+          class="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-gray-700"
         >
-          <span class="text-xs text-amber-700 dark:text-amber-400">{{
-            t('job.draftRestored')
-          }}</span>
-          <button
-            type="button"
-            class="text-xs text-amber-600 underline dark:text-amber-400"
-            @click="discardDraft"
-          >
-            {{ t('job.discard') }}
-          </button>
+          <h3 class="text-base font-semibold text-gray-900 dark:text-gray-50">
+            {{ job ? t('job.editTitle') : t('job.newTitle') }}
+          </h3>
+          <span v-if="job" class="font-mono text-xs text-gray-400">#{{ job.jobId }}</span>
         </div>
 
-        <datalist id="job-types">
-          <option v-for="type in jobTypes" :key="type" :value="type" />
-        </datalist>
-        <datalist id="time-zones">
-          <option v-for="tz in TIME_ZONE_SUGGESTIONS" :key="tz" :value="tz" />
-        </datalist>
-        <datalist id="data-keys">
-          <option v-for="key in dataKeySuggestions" :key="key" :value="key" />
-        </datalist>
-        <datalist id="metadata-keys">
-          <option v-for="key in metadataSuggestions" :key="key" :value="key">
-            {{ optionFor(key)?.description ?? '' }}
-          </option>
-        </datalist>
+        <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5">
+          <div
+            v-if="draftLoaded"
+            class="flex items-center justify-between rounded-md border border-amber-200 bg-amber-50 px-3 py-2 dark:border-amber-700 dark:bg-amber-900/20"
+          >
+            <span class="text-xs text-amber-700 dark:text-amber-400">{{
+              t('job.draftRestored')
+            }}</span>
+            <button
+              type="button"
+              class="text-xs text-amber-600 underline dark:text-amber-400"
+              @click="discardDraft"
+            >
+              {{ t('job.discard') }}
+            </button>
+          </div>
 
-        <form class="space-y-4" @submit.prevent="handleSubmit">
+          <datalist id="job-types">
+            <option v-for="type in jobTypes" :key="type" :value="type" />
+          </datalist>
+          <datalist id="time-zones">
+            <option v-for="tz in TIME_ZONE_SUGGESTIONS" :key="tz" :value="tz" />
+          </datalist>
+          <datalist id="data-keys">
+            <option v-for="key in dataKeySuggestions" :key="key" :value="key" />
+          </datalist>
+          <datalist id="metadata-keys">
+            <option v-for="key in metadataSuggestions" :key="key" :value="key">
+              {{ optionFor(key)?.description ?? '' }}
+            </option>
+          </datalist>
+
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="label" for="job-name">{{ t('job.name') }}</label>
@@ -328,34 +337,36 @@ async function handleSubmit() {
               {{ msg.property }}: {{ msg.displayName }}
             </p>
           </div>
+        </div>
 
-          <div class="flex items-center justify-between pt-2">
-            <button
-              v-if="!job"
-              type="button"
-              class="btn"
-              :class="draftSaved ? 'text-green-600 dark:text-green-400' : ''"
-              @click="saveDraft"
-            >
-              {{ draftSaved ? t('job.draftSaved') : t('job.saveDraft') }}
+        <div
+          class="flex items-center justify-between border-t border-gray-200 bg-gray-50 px-6 py-3 dark:border-gray-700 dark:bg-gray-800/80"
+        >
+          <button
+            v-if="!job"
+            type="button"
+            class="btn"
+            :class="draftSaved ? 'text-green-600 dark:text-green-400' : ''"
+            @click="saveDraft"
+          >
+            {{ draftSaved ? t('job.draftSaved') : t('job.saveDraft') }}
+          </button>
+          <div v-else />
+
+          <div class="flex gap-3">
+            <button type="button" class="btn" @click="emit('close')">
+              {{ t('common.cancel') }}
             </button>
-            <div v-else />
-
-            <div class="flex gap-3">
-              <button type="button" class="btn" @click="emit('close')">
-                {{ t('common.cancel') }}
-              </button>
-              <button
-                type="submit"
-                :disabled="saving || !cronValid || hasTypeErrors"
-                class="btn-primary"
-              >
-                {{ saving ? t('common.saving') : job ? t('common.save') : t('common.create') }}
-              </button>
-            </div>
+            <button
+              type="submit"
+              :disabled="saving || !cronValid || hasTypeErrors"
+              class="btn-primary"
+            >
+              {{ saving ? t('common.saving') : job ? t('common.save') : t('common.create') }}
+            </button>
           </div>
-        </form>
-      </div>
+        </div>
+      </form>
     </div>
   </Teleport>
 </template>

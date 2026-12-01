@@ -1,5 +1,10 @@
 {
-  "nav": { "jobs": "Jobs", "catalog": "Catalog", "settings": "Settings", "log": "Log" },
+  "nav": {
+    "jobs": "Jobs",
+    "catalog": "Catalog",
+    "settings": "Settings",
+    "log": "Log"
+  },
   "common": {
     "add": "Add",
     "cancel": "Cancel",
@@ -27,13 +32,16 @@
     "api": "API error ({status})",
     "noOriginalCron": "The original cron is unknown. Edit the job and set the schedule manually."
   },
-  "confirm": { "typeToConfirm": "Type \"{text}\" to confirm" },
+  "confirm": {
+    "typeToConfirm": "Type \"{text}\" to confirm"
+  },
   "onboarding": {
     "title": "No connection yet",
     "body": "HangRemote talks to your job scheduler API through plugins. A plugin is a small JSON file with the URLs of your environments.",
     "cta": "Set up a plugin"
   },
   "jobs": {
+    "job": "Job",
     "title": "Recurring jobs",
     "search": "Search name, type or id",
     "new": "New job",
@@ -99,10 +107,16 @@
     "unknownZone": "Time zone \"{zone}\" is not recognised, preview shown in UTC.",
     "noRuns": "This schedule never runs.",
     "nextRuns": "Next runs",
-    "localTime": "Your time"
+    "localTime": "Your time",
+    "hour": "Hour",
+    "minute": "Minute"
   },
   "catalog": {
-    "tabs": { "metadata": "Metadata", "data": "Data keys", "types": "Job types" },
+    "tabs": {
+      "metadata": "Metadata",
+      "data": "Data keys",
+      "types": "Job types"
+    },
     "search": "Filter",
     "showInternal": "Show internal keys",
     "noOptionsEndpoint": "This plugin has no metadata endpoint, so only keys that jobs already use are listed.",
@@ -128,7 +142,10 @@
     "clearKey": "Clear",
     "keyHint": "API keys are stored in the Windows Credential Manager, never in the plugin file."
   },
-  "settings": { "language": "Language", "about": "About" },
+  "settings": {
+    "language": "Language",
+    "about": "About"
+  },
   "updates": {
     "check": "Check for updates",
     "available": "HangRemote {version} is available.",

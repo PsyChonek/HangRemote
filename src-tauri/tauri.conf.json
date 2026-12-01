@@ -13,8 +13,8 @@
     "windows": [
       {
         "title": "HangRemote",
-        "width": 1100,
-        "height": 700,
+        "width": 1200,
+        "height": 760,
         "minWidth": 900,
         "minHeight": 560
       }

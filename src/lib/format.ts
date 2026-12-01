@@ -10,6 +10,18 @@ export function formatDateTime(date: Date, locale: string, timeZone?: string): s
   }).format(date);
 }
 
+/** Compact form for table cells, e.g. "2 Dec, 02:00". */
+export function formatShortDateTime(date: Date, locale: string, timeZone?: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    timeZone,
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(date);
+}
+
 export function relativeTime(date: Date, locale: string, now = Date.now()): string {
   const minutes = Math.round((date.getTime() - now) / 60000);
   const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });

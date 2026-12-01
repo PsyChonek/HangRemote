@@ -1,5 +1,10 @@
 {
-  "nav": { "jobs": "Úlohy", "catalog": "Katalog", "settings": "Nastavení", "log": "Log" },
+  "nav": {
+    "jobs": "Úlohy",
+    "catalog": "Katalog",
+    "settings": "Nastavení",
+    "log": "Log"
+  },
   "common": {
     "add": "Přidat",
     "cancel": "Zrušit",
@@ -27,13 +32,16 @@
     "api": "Chyba API ({status})",
     "noOriginalCron": "Původní cron není známý. Otevřete úlohu a nastavte plán ručně."
   },
-  "confirm": { "typeToConfirm": "Pro potvrzení napište „{text}“" },
+  "confirm": {
+    "typeToConfirm": "Pro potvrzení napište „{text}“"
+  },
   "onboarding": {
     "title": "Zatím žádné připojení",
     "body": "HangRemote se k API plánovače úloh připojuje přes pluginy. Plugin je malý JSON soubor s adresami vašich prostředí.",
     "cta": "Nastavit plugin"
   },
   "jobs": {
+    "job": "Úloha",
     "title": "Opakované úlohy",
     "search": "Hledat název, typ nebo id",
     "new": "Nová úloha",
@@ -99,10 +107,16 @@
     "unknownZone": "Časové pásmo „{zone}“ neznám, náhled je v UTC.",
     "noRuns": "Tento plán nikdy nepoběží.",
     "nextRuns": "Další běhy",
-    "localTime": "Váš čas"
+    "localTime": "Váš čas",
+    "hour": "Hodina",
+    "minute": "Minuta"
   },
   "catalog": {
-    "tabs": { "metadata": "Metadata", "data": "Datové klíče", "types": "Typy úloh" },
+    "tabs": {
+      "metadata": "Metadata",
+      "data": "Datové klíče",
+      "types": "Typy úloh"
+    },
     "search": "Filtr",
     "showInternal": "Zobrazit interní klíče",
     "noOptionsEndpoint": "Plugin nemá endpoint pro metadata, takže vidíte jen klíče, které úlohy už používají.",
@@ -128,7 +142,10 @@
     "clearKey": "Smazat",
     "keyHint": "API klíče se ukládají do Správce pověření Windows, nikdy do souboru pluginu."
   },
-  "settings": { "language": "Jazyk", "about": "O aplikaci" },
+  "settings": {
+    "language": "Jazyk",
+    "about": "O aplikaci"
+  },
   "updates": {
     "check": "Zkontrolovat aktualizace",
     "available": "Je dostupný HangRemote {version}.",

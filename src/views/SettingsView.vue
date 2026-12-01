@@ -162,7 +162,12 @@ onMounted(async () => {
                 {{ t('common.remove') }}
               </button>
             </div>
-            <table class="w-full text-sm">
+            <table class="w-full table-fixed text-sm">
+              <colgroup>
+                <col class="w-40" />
+                <col />
+                <col v-if="entry.plugin.auth" class="w-72" />
+              </colgroup>
               <tbody>
                 <tr
                   v-for="env in entry.plugin.environments"
