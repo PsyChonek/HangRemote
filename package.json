@@ -19,7 +19,8 @@
     "mock": "node scripts/mock-api.mjs",
     "deploy:patch": "node scripts/release.mjs patch",
     "deploy:minor": "node scripts/release.mjs minor",
-    "deploy:major": "node scripts/release.mjs major"
+    "deploy:major": "node scripts/release.mjs major",
+    "winget:manifest": "node scripts/winget-manifest.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2",

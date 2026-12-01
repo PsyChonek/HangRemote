@@ -18,7 +18,13 @@ npm run test:rust      # cargo test for src-tauri
 npm run mock           # in-memory API on :5180, use with plugins/demo.json
 npm run build          # release build (MSI + NSIS)
 npm run deploy:patch   # local release: gate, bump all version files, tag, push, watch CI
+npm run winget:manifest -- 1.1.0   # winget manifests from the release MSI (or --msi <path>)
 ```
+
+Winget: the first version of `PsyChonek.HangRemote` is submitted by hand (manifests from
+`scripts/winget-manifest.mjs`, validated with `winget validate`, PR from the PsyChonek fork of
+microsoft/winget-pkgs). Later releases update winget from `release.yml` once the repo has the
+`WINGET_TOKEN` secret and `WINGET_ENABLED=true` variable.
 
 Verify the release script with `node scripts/release.mjs patch --dry-run`, never via `npm run`.
 
