@@ -14,7 +14,7 @@ import { join, resolve } from 'node:path';
 
 const ID = 'PsyChonek.HangRemote';
 const REPO = 'https://github.com/PsyChonek/HangRemote';
-const SCHEMA = '1.28.0';
+const SCHEMA = '1.12.0'; // same schema as PsyChonek.LogLooker, accepted by winget-pkgs
 
 const args = process.argv.slice(2);
 const version = args[0];
@@ -84,25 +84,23 @@ ManifestVersion: ${SCHEMA}
     `PackageIdentifier: ${ID}
 PackageVersion: ${version}
 Platform:
-  - Windows.Desktop
-MinimumOSVersion: 10.0.17763.0
+- Windows.Desktop
 InstallerType: wix
 Scope: machine
 InstallModes:
-  - interactive
-  - silent
-  - silentWithProgress
-UpgradeBehavior: install
-ProductCode: '${productCode}'
-AppsAndFeaturesEntries:
-  - DisplayName: HangRemote
-    Publisher: Daniel Vazac
-    ProductCode: '${productCode}'
-    UpgradeCode: '${upgradeCode}'
+- silent
+- silentWithProgress
+ReleaseDate: ${new Date().toISOString().slice(0, 10)}
+InstallationMetadata:
+  DefaultInstallLocation: '%ProgramFiles%\\HangRemote'
 Installers:
-  - Architecture: x64
-    InstallerUrl: ${installerUrl}
-    InstallerSha256: ${sha256}
+- Architecture: x64
+  InstallerUrl: ${installerUrl}
+  InstallerSha256: ${sha256}
+  ProductCode: '${productCode}'
+  AppsAndFeaturesEntries:
+  - ProductCode: '${productCode}'
+    UpgradeCode: '${upgradeCode}'
 ManifestType: installer
 ManifestVersion: ${SCHEMA}
 `,
@@ -112,14 +110,14 @@ ManifestVersion: ${SCHEMA}
     `PackageIdentifier: ${ID}
 PackageVersion: ${version}
 PackageLocale: en-US
-Publisher: Daniel Vazac
+Publisher: PsyChonek
 PublisherUrl: https://github.com/PsyChonek
 PublisherSupportUrl: ${REPO}/issues
-Author: Daniel Vazac
+Author: PsyChonek
 PackageName: HangRemote
 PackageUrl: ${REPO}
 License: MIT
-LicenseUrl: ${REPO}/blob/master/LICENSE
+LicenseUrl: ${REPO}/blob/HEAD/LICENSE
 Copyright: Copyright (c) 2026 Daniel Vazac
 ShortDescription: Manage Hangfire recurring jobs from your desktop.
 Description: |-
@@ -128,11 +126,16 @@ Description: |-
   the next runs, a metadata catalog and extra confirmations on production.
 Moniker: hangremote
 Tags:
-  - cron
-  - hangfire
-  - jobs
-  - scheduler
-  - developer-tools
+- cron
+- hangfire
+- jobs
+- scheduler
+- tauri
+- vue
+ReleaseNotes: |-
+  The installer is not code-signed, so Windows SmartScreen warns on
+  first run ("More info" -> "Run anyway").
+  winget install PsyChonek.HangRemote
 ReleaseNotesUrl: ${REPO}/releases/tag/v${version}
 ManifestType: defaultLocale
 ManifestVersion: ${SCHEMA}
