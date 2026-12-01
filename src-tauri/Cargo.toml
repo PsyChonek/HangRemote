@@ -1,6 +1,6 @@
 [package]
 name = "hangremote"
-version = "1.0.7"
+version = "1.1.0"
 description = "Desktop client for Hangfire recurring jobs exposed over a REST API"
 authors = ["Daniel Vazac"]
 license = "MIT"
