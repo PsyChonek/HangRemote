@@ -92,6 +92,12 @@ export interface PluginsInfo {
   entries: PluginEntry[];
 }
 
+/** The plugin environment a request goes to. */
+export interface ApiTarget {
+  pluginId: string;
+  envId: string;
+}
+
 export interface ApiReply {
   status: number;
   contentType: string;
