@@ -114,8 +114,9 @@ async function startAgentBridge() {
       },
       { recentLimit: ACTIVITY_LIMIT },
     );
-    // Settings may have loaded the status before the tools were there.
-    if (status.value) status.value = await getStatus();
+    // Loaded after the tools are registered, so the tool list is complete. The sidebar badge
+    // shows it from the start.
+    status.value = await getStatus();
   } catch (e) {
     // Outside Tauri (plain browser dev) the plugin is not there.
     addLog('warn', 'agent', `Agent tools not registered: ${errorText(e)}`);

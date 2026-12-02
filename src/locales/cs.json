@@ -214,6 +214,13 @@
       "recent": "Poslední volání",
       "settings": "Nastavení přístupu pro AI",
       "close": "Zavřít"
+    },
+    "badge": {
+      "label": "Přístup pro AI",
+      "on": "Přístup pro AI je zapnutý. Otevřít nastavení.",
+      "off": "Přístup pro AI je vypnutý. Otevřít nastavení.",
+      "error": "Přístup pro AI neběží: {error}",
+      "busy": "AI agent právě pracuje v HangRemote."
     }
   },
   "settings": {

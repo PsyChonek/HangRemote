@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { usePlugins } from '@/composables/usePlugins';
 import { useDarkMode } from '@/composables/useDarkMode';
+import AgentAccessBadge from '@/components/AgentAccessBadge.vue';
 import type { EnvironmentColor, PluginEnvironment } from '@/types';
 
 const { t } = useI18n();
@@ -130,6 +131,7 @@ const EXTERNAL_ICON =
     </nav>
 
     <div class="mt-auto space-y-0.5 border-t border-gray-100 p-3 dark:border-gray-800">
+      <AgentAccessBadge />
       <button
         v-if="activeEnv?.dashboardUrl"
         class="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-sm text-gray-600 transition-colors hover:bg-gray-50 dark:text-gray-400 dark:hover:bg-gray-900"
