@@ -176,13 +176,13 @@ for Windows. The agent bridge plugin is not published yet: clone tauri-plugin-ag
 two levels above this repository (`../../tauri-plugin-agent-bridge`), where `Cargo.toml` and
 `package.json` expect it.
 
-| Command                | What it does                                                   |
-| ---------------------- | -------------------------------------------------------------- |
-| `npm run dev`          | App in development mode with hot reload.                       |
-| `npm run check`        | Types, lint, formatting and unit tests. The same gate CI runs. |
-| `npm run test:rust`    | Rust unit tests (plugin validation, request guards).           |
-| `npm run build`        | Release build with MSI and NSIS installers.                    |
-| `npm run deploy:patch` | Bump, tag and push a release (`deploy:minor`, `deploy:major`). |
+| Command                | What it does                                                       |
+| ---------------------- | ------------------------------------------------------------------ |
+| `npm run dev`          | App in development mode with hot reload.                           |
+| `npm run check`        | Types, lint, formatting and unit tests. The same gate CI runs.     |
+| `npm run test:rust`    | Rust unit tests (plugin validation, request guards).               |
+| `npm run build`        | Release build with MSI and NSIS installers, MSI copied to `dist/`. |
+| `npm run deploy:patch` | Bump, tag and push a release (`deploy:minor`, `deploy:major`).     |
 
 The app is a thin Tauri 2 shell. Vue 3 and Tailwind handle the UI. All HTTP goes through one
 Rust command that reads the plugin, checks the path, adds the API key and follows redirects only

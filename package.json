@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tauri build",
+    "build": "tauri build && node scripts/copy-msi.mjs",
     "build:frontend": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "tauri": "tauri",

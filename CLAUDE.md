@@ -16,7 +16,7 @@ npm run dev            # Vite on :3420 + Tauri dev window
 npm run check          # vue-tsc, eslint, prettier --check, vitest (the CI and release gate)
 npm run test:rust      # cargo test for src-tauri
 npm run mock           # in-memory API on :5180, use with plugins/demo.json
-npm run build          # release build (MSI + NSIS)
+npm run build          # release build (MSI + NSIS), MSI copied to dist/HangRemote-<version>.msi
 npm run deploy:patch   # local release: gate, bump all version files, tag, push, watch CI
 npm run winget:manifest -- 1.1.0   # winget manifests from the release MSI (or --msi <path>)
 ```
