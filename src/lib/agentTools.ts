@@ -119,7 +119,7 @@ function parsePageArgs(args: Args): { cursor?: string; limit?: number } {
 }
 
 export function parseCronArg(args: Args, name = 'cron'): string {
-  const cron = requiredString(args, name).replace(/\s+/g, ' ');
+  const cron = shown(requiredString(args, name).replace(/\s+/g, ' '), name);
   if (cron === PAUSED_CRON) {
     throw new Error(`"${PAUSED_CRON}" is the pause marker. Use pause_job to pause a job.`);
   }
@@ -146,9 +146,23 @@ function rejectUnknown(args: Args, allowed: string[], where = 'arguments'): void
 
 function scalarString(item: Args, name: string, where: string): string {
   const value = item[name];
-  if (typeof value === 'string') return value;
+  if (typeof value === 'string') return shown(value, `${where}.${name}`);
   if (typeof value === 'number' || typeof value === 'boolean') return String(value);
   throw new Error(`"${where}.${name}" must be a string.`);
+}
+
+/**
+ * A value a write tool sends. The confirmation cuts values after MAX_SHOWN_CHARS, so a longer one
+ * would send text the user never saw: it is refused, like a list with too many items.
+ */
+function shown<T extends string | undefined>(value: T, name: string): T {
+  const length = value === undefined ? 0 : Array.from(value).length;
+  if (length > MAX_SHOWN_CHARS) {
+    throw new Error(
+      `"${name}" is ${length} characters, at most ${MAX_SHOWN_CHARS} characters are allowed so the user can read the whole value before confirming.`,
+    );
+  }
+  return value;
 }
 
 /** Most items a confirmation lists. Larger requests are refused instead of shown partially. */
@@ -173,7 +187,7 @@ function parseDataItems(value: unknown): JobDataItem[] {
       throw new Error('"data[].method" must be "get" or "post".');
     }
     return {
-      name: requiredString(item, 'name'),
+      name: shown(requiredString(item, 'name'), 'data[].name'),
       value: scalarString(item, 'value', 'data[]'),
       jobDataType: method,
     };
@@ -183,7 +197,10 @@ function parseDataItems(value: unknown): JobDataItem[] {
 function parseMetadataItems(value: unknown): MetadataItem[] {
   return itemArray(value, 'metadata').map((item) => {
     rejectUnknown(item, ['name', 'value'], 'keys in a metadata item');
-    return { name: requiredString(item, 'name'), value: scalarString(item, 'value', 'metadata[]') };
+    return {
+      name: shown(requiredString(item, 'name'), 'metadata[].name'),
+      value: scalarString(item, 'value', 'metadata[]'),
+    };
   });
 }
 
@@ -712,7 +729,7 @@ export function createAgentTools(deps: AgentToolDeps): Tool[] {
       parse: (args) => ({
         jobId: parseJobId(args.jobId),
         cron: parseCronArg(args),
-        timeZone: optionalString(args, 'timeZone'),
+        timeZone: shown(optionalString(args, 'timeZone'), 'timeZone'),
       }),
       summary: async (env, { jobId, cron, timeZone }) => {
         const job = await lookupJob(env, jobId);
@@ -765,7 +782,7 @@ export function createAgentTools(deps: AgentToolDeps): Tool[] {
     }),
     writeTool({
       name: 'create_job',
-      description: `Create a recurring job. The user confirms first and sees every value. At most ${MAX_CONFIRM_ITEMS} data and ${MAX_CONFIRM_ITEMS} metadata items. The API does not return the new id; find it with list_jobs and a filter.`,
+      description: `Create a recurring job. The user confirms first and sees every value. At most ${MAX_CONFIRM_ITEMS} data and ${MAX_CONFIRM_ITEMS} metadata items, each value at most ${MAX_SHOWN_CHARS} characters. The API does not return the new id; find it with list_jobs and a filter.`,
       properties: {
         name: { type: 'string', description: 'Display name.' },
         jobType: { type: 'string', description: 'What the server runs, see get_catalog "types".' },
@@ -803,10 +820,10 @@ export function createAgentTools(deps: AgentToolDeps): Tool[] {
       },
       required: ['name', 'jobType', 'cron'],
       parse: (args): CreateJobPayload => ({
-        displayName: requiredString(args, 'name'),
-        jobType: requiredString(args, 'jobType'),
+        displayName: shown(requiredString(args, 'name'), 'name'),
+        jobType: shown(requiredString(args, 'jobType'), 'jobType'),
         cronExpression: parseCronArg(args),
-        timeZoneId: optionalString(args, 'timeZone') ?? 'UTC',
+        timeZoneId: shown(optionalString(args, 'timeZone'), 'timeZone') ?? 'UTC',
         data: parseDataItems(args.data),
         metadata: parseMetadataItems(args.metadata),
       }),

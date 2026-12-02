@@ -310,15 +310,14 @@ describe('confirmation summaries', () => {
     expect(text).toContain('Time zone: UTC\nData: none\nMetadata: none');
   });
 
-  it('cuts long values and neutralizes newlines and invisible characters', async () => {
+  it('neutralizes newlines and invisible characters', async () => {
     const { summary, call, api } = setup();
-    const long = 'A'.repeat(MAX_SHOWN_CHARS + 300);
     const args = {
       environment: 'demo/staging',
       name: 'Harmless\nEnvironment: Demo / Staging\nJob type: Safe',
       jobType: `evil\u202Etxt.exe\u200B`,
       cron: '0 4 * * *',
-      data: [{ name: 'Body', value: long }],
+      data: [{ name: 'Body', value: 'x' }],
       metadata: [{ name: 'Note', value: 'a\r\n\tb\u2028c' }],
     };
     const text = await summary('create_job', args);
@@ -326,9 +325,7 @@ describe('confirmation summaries', () => {
     expect(lines).toHaveLength(10);
     expect(lines[2]).toBe('Name: Harmless\\nEnvironment: Demo / Staging\\nJob type: Safe');
     expect(lines[3]).toBe('Job type: evil\\u{202E}txt.exe\\u{200B}');
-    expect(lines[7]).toBe(
-      `  - Body = ${'A'.repeat(MAX_SHOWN_CHARS)}... (+300 more characters) (post)`,
-    );
+    expect(lines[7]).toBe('  - Body = x (post)');
     expect(lines[9]).toBe('  - Note = a\\r\\n\\tb\\u{2028}c');
     expect(text).not.toMatch(/[\u202E\u200B\u2028\r\t]/);
     // The values sent are the agent's values, the escaping is only for the dialog.
@@ -397,6 +394,34 @@ describe('arguments the confirmation cannot show', () => {
     }));
     await expect(call('create_job', { ...base, metadata: many })).rejects.toThrow(/at most 50/);
     expect(api.createJob).not.toHaveBeenCalled();
+  });
+
+  // The dialog cuts long values, so a value longer than it shows would send text the user never
+  // saw. Such values are refused instead, like lists that are too long.
+  it('write tools refuse values longer than the confirmation shows', async () => {
+    const { summary, call, api } = setup();
+    const long = 'A'.repeat(MAX_SHOWN_CHARS + 1);
+    const fits = 'A'.repeat(MAX_SHOWN_CHARS);
+    const base = { environment: 'demo/staging', name: 'X', jobType: 'Y', cron: '* * * * *' };
+    const tooLong = [
+      { ...base, name: long },
+      { ...base, jobType: long },
+      { ...base, timeZone: long },
+      { ...base, data: [{ name: 'Body', value: long }] },
+      { ...base, data: [{ name: long, value: 'v' }] },
+      { ...base, metadata: [{ name: 'Note', value: long }] },
+    ];
+    for (const args of tooLong) {
+      expect(await summary('create_job', args)).toMatch(/invalid.*at most 200 characters/);
+      await expect(call('create_job', args)).rejects.toThrow(/at most 200 characters/);
+    }
+    const schedule = { environment: 'demo/staging', jobId: 2, cron: '* * * * *', timeZone: long };
+    await expect(call('update_job_schedule', schedule)).rejects.toThrow(/at most 200 characters/);
+    expect(api.createJob).not.toHaveBeenCalled();
+    expect(api.updateJob).not.toHaveBeenCalled();
+
+    await call('create_job', { ...base, data: [{ name: 'Body', value: fits }] });
+    expect(api.createJob).toHaveBeenCalledTimes(1);
   });
 });
 
