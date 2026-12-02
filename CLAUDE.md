@@ -43,7 +43,8 @@ Vue views -> composables (useApi, usePlugins) -> invoke('api_request') -> Rust (
 - `src/lib/`: pure logic with vitest tests (cron builder and preview, Windows to IANA time zones,
   catalog grouping, date formatting).
 - `src/composables/`: module-level reactive state, no store library.
-- AI access: `tauri-plugin-agent-bridge` (path dependency, cloned at `../../tauri-plugin-agent-bridge`)
+- AI access: `tauri-plugin-agent-bridge` (git dependency on a release tag of PsyChonek/tauri-plugin-agent-bridge,
+  guest package installed from the release asset)
   hosts an MCP server, off by default. The tools are TypeScript in `src/lib/agentTools.ts` (pure,
   tested) and are registered at startup by `src/composables/useAgentBridge.ts`; they call the
   target-aware `remote` functions in `useApi`. Write tools require an explicit `environment` and

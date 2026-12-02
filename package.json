@@ -27,7 +27,7 @@
     "@tauri-apps/plugin-opener": "^2",
     "croner": "^11.0.1",
     "cronstrue": "^3.53.0",
-    "tauri-plugin-agent-bridge-api": "file:../../tauri-plugin-agent-bridge/guest-js",
+    "tauri-plugin-agent-bridge-api": "https://github.com/PsyChonek/tauri-plugin-agent-bridge/releases/download/v0.1.0/tauri-plugin-agent-bridge-api-0.1.0.tgz",
     "vue": "^3.5.13",
     "vue-i18n": "^11.4.24",
     "vue-router": "^4.5"

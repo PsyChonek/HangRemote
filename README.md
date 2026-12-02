@@ -172,9 +172,7 @@ In the app, import [`plugins/demo.json`](plugins/demo.json).
 ## Development
 
 Requirements: Node 24, Rust stable and the [Tauri prerequisites](https://tauri.app/start/prerequisites/)
-for Windows. The agent bridge plugin is not published yet: clone tauri-plugin-agent-bridge
-two levels above this repository (`../../tauri-plugin-agent-bridge`), where `Cargo.toml` and
-`package.json` expect it.
+for Windows.
 
 | Command                | What it does                                                       |
 | ---------------------- | ------------------------------------------------------------------ |
