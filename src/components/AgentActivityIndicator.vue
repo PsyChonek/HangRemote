@@ -73,7 +73,7 @@ const firstDetail = computed(() => {
 </script>
 
 <template>
-  <div v-if="visible" class="fixed right-4 bottom-4 z-40 flex w-80 flex-col items-end gap-2">
+  <div v-if="visible" class="fixed right-4 bottom-4 z-40 flex w-96 flex-col items-end gap-2">
     <div
       v-if="open"
       class="card w-full overflow-hidden text-xs shadow-lg"
@@ -185,9 +185,9 @@ const firstDetail = computed(() => {
         :class="view.finished && view.finished.outcome !== 'ok' ? 'bg-red-500' : 'bg-green-500'"
       />
       <span class="flex min-w-0 flex-col items-start text-left">
-        <span class="max-w-full truncate font-medium">
-          {{ headline }}
-          <span v-if="view.running.length > 1" class="font-normal opacity-70">{{
+        <span class="flex max-w-full gap-1 font-medium">
+          <span class="truncate">{{ headline }}</span>
+          <span v-if="view.running.length > 1" class="shrink-0 font-normal opacity-70">{{
             t('agent.indicator.more', { n: view.running.length - 1 })
           }}</span>
         </span>
