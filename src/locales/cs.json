@@ -198,6 +198,22 @@
       "unchanged": "beze změny",
       "none": "žádná",
       "more": "(+{n} dalších znaků)"
+    },
+    "indicator": {
+      "title": "Aktivita AI agenta",
+      "toggle": "Zobrazit, co AI agent dělá",
+      "running": "AI agent používá {tool}",
+      "confirming": "AI agent čeká na vaše potvrzení: {tool}",
+      "waiting": "čeká na vás",
+      "more": "+{n} další",
+      "done": "{tool} hotovo za {duration}",
+      "failed": "{tool} selhalo",
+      "declined": "{tool} bylo zamítnuto",
+      "client": "přes {client}",
+      "nothingRunning": "Nic neběží.",
+      "recent": "Poslední volání",
+      "settings": "Nastavení přístupu pro AI",
+      "close": "Zavřít"
     }
   },
   "settings": {

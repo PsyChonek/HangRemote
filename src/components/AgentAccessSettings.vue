@@ -9,7 +9,7 @@ const {
   status,
   statusError,
   busy,
-  activity,
+  agentActivity,
   refreshStatus,
   setEnabled,
   setPort,
@@ -42,7 +42,7 @@ const tools = computed(() =>
   ),
 );
 
-const recent = computed(() => [...activity.value].reverse());
+const recent = computed(() => agentActivity.value.recent);
 
 async function applyPort() {
   const port = Number(portDraft.value);

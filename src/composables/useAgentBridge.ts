@@ -1,9 +1,7 @@
 import { ref } from 'vue';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import {
-  getActivity,
   getStatus,
-  onActivity,
   onConfirmRequest,
   regenerateToken as pluginRegenerateToken,
   registerTool,
@@ -11,7 +9,8 @@ import {
   setAutoApprove as pluginSetAutoApprove,
   setEnabled as pluginSetEnabled,
   setPort as pluginSetPort,
-  type ActivityEntry,
+  watchActivity,
+  type AgentActivity,
   type ConfirmRequest,
   type Status,
 } from 'tauri-plugin-agent-bridge-api';
@@ -35,7 +34,8 @@ const { addLog } = useLog();
 const status = ref<Status | null>(null);
 const statusError = ref<string | null>(null);
 const busy = ref(false);
-const activity = ref<ActivityEntry[]>([]);
+// Running calls and recent calls (newest first), for the activity indicator and settings.
+const agentActivity = ref<AgentActivity>({ running: [], recent: [] });
 
 export interface PendingConfirm {
   id: string;
@@ -108,10 +108,12 @@ async function startAgentBridge() {
       void showConfirm(request);
       return undefined;
     });
-    activity.value = (await getActivity()).slice(-ACTIVITY_LIMIT);
-    await onActivity((entry) => {
-      activity.value = [...activity.value, entry].slice(-ACTIVITY_LIMIT);
-    });
+    await watchActivity(
+      (current) => {
+        agentActivity.value = current;
+      },
+      { recentLimit: ACTIVITY_LIMIT },
+    );
     // Settings may have loaded the status before the tools were there.
     if (status.value) status.value = await getStatus();
   } catch (e) {
@@ -157,7 +159,7 @@ export function useAgentBridge() {
     status,
     statusError,
     busy,
-    activity,
+    agentActivity,
     currentConfirm,
     answerConfirm,
     startAgentBridge,

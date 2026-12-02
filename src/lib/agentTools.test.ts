@@ -93,7 +93,8 @@ function setup(jobs: RecurringJob[] = [job(1), job(2), job(3, { cronExpression: 
     if (!found) throw new Error(`No tool ${name}`);
     return found;
   };
-  const call = async (name: string, args: unknown) => tool(name).handler(args);
+  const call = async (name: string, args: unknown) =>
+    tool(name).handler(args, { progress: () => undefined });
   const summary = async (name: string, args: unknown) => tool(name).confirmSummary!(args);
   return { api, deps, tools, tool, call, summary };
 }

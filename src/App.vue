@@ -11,6 +11,7 @@ import { useAgentBridge, type PendingConfirm } from '@/composables/useAgentBridg
 import AppSidebar from '@/components/AppSidebar.vue';
 import JobFormModal from '@/components/JobFormModal.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
+import AgentActivityIndicator from '@/components/AgentActivityIndicator.vue';
 
 const { t } = useI18n();
 const { error } = useApi();
@@ -83,6 +84,9 @@ onMounted(() => {
     </div>
 
     <JobFormModal :visible="editorOpen" :job="editingJob" @close="closeEditor" />
+
+    <!-- Shows what an AI agent is doing in the app right now. -->
+    <AgentActivityIndicator />
 
     <!-- An AI agent asks to run a write tool. On production the user types the environment name.
          v-for with a key remounts the dialog per request and binds the answer to the id of the
