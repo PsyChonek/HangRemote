@@ -113,6 +113,7 @@ PackageLocale: en-US
 Publisher: PsyChonek
 PublisherUrl: https://github.com/PsyChonek
 PublisherSupportUrl: ${REPO}/issues
+PrivacyUrl: ${REPO}/blob/HEAD/PRIVACY.md
 Author: PsyChonek
 PackageName: HangRemote
 PackageUrl: ${REPO}

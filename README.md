@@ -189,6 +189,10 @@ within the same host.
 Releases are built by GitHub Actions from a `v*` tag and published to GitHub Releases. Winget
 picks them up from there.
 
+## Privacy
+
+No telemetry and no accounts. [PRIVACY.md](PRIVACY.md) lists what the app stores and sends.
+
 ## License
 
 [MIT](LICENSE)
