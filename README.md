@@ -104,7 +104,7 @@ file, or import your own:
 | `auth`                | no       | Header name (and optional `prefix` such as `"Bearer "`) for an API key.       |
 | `headers`             | no       | Extra non-secret headers sent with every request.                             |
 
-Plugins live in `%APPDATA%\com.vazac.hangremote\plugins`. **Open folder** in Settings takes you
+Plugins live in `%APPDATA%\dev.vazac.hangremote\plugins`. **Open folder** in Settings takes you
 there. The full schema is in [plugin.schema.json](plugin.schema.json), so editors with JSON
 schema support autocomplete the file for you.
 

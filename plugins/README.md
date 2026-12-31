@@ -10,4 +10,4 @@ environments (schema: [`plugin.schema.json`](../plugin.schema.json)).
 
 Any other file in this folder is ignored by git, so you can keep your own plugins next to the
 examples without committing company URLs. Install one with Settings > **Import file**, or copy
-it into `%APPDATA%\com.vazac.hangremote\plugins`.
+it into `%APPDATA%\dev.vazac.hangremote\plugins`.

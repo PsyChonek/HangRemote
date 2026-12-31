@@ -1,5 +1,6 @@
 mod api;
 mod logger;
+mod migration;
 mod models;
 mod plugins;
 mod secrets;
@@ -27,6 +28,10 @@ fn clear_logs(log_state: tauri::State<'_, LogState>) {
 pub fn run() {
     let context = tauri::generate_context!();
     let version = context.package_info().version.to_string();
+    let log = LogState::new();
+    for message in migration::move_old_data(&context.config().identifier) {
+        log.error("migration", &message);
+    }
 
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
@@ -37,7 +42,7 @@ pub fn run() {
                 .default_port(47822)
                 .build(),
         )
-        .manage(LogState::new())
+        .manage(log)
         .manage(plugins::PluginState::default())
         .manage(api::HttpState::new(&version))
         .invoke_handler(tauri::generate_handler![
