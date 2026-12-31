@@ -56,6 +56,20 @@ turn the startup check off; you can block `api.github.com` in your firewall and 
 app keeps working. GitHub handles the request under the
 [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
+## AI access
+
+AI access is off until you turn it on in **Settings**. HangRemote then runs a local MCP server on
+`127.0.0.1` that only accepts requests with your access token. The on/off state, port, token and
+the tools you allowed to run without asking are stored unencrypted in
+`%APPDATA%\com.vazac.hangremote\agent-bridge.json`. Recent agent calls are kept in memory until
+you close the app.
+
+An agent you connect can read environment names and job details, including job data and metadata,
+and can ask to change jobs. It does not receive API keys, plugin headers or base URLs. The agent
+may send what it reads to its AI provider, whose own privacy policy applies. Changes need your
+confirmation in the app unless you turned on **Run without asking** for that tool. To stop
+access, turn AI access off or click **Regenerate token**.
+
 ## Other software and links
 
 The app window uses Microsoft Edge WebView2, a Windows component covered by the
